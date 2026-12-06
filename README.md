@@ -81,7 +81,7 @@ dotnet run --project tests\TopologyTests\TopologyTests.csproj -c Release
 dotnet build src\SC2Optimizer\SC2Optimizer.csproj -c Release
 ```
 
-The executable is `src\SC2Optimizer\bin\Release\SC2Optimizer.exe`
+The executable is `src\SC2Optimizer\bin\Release\net48\SC2Optimizer.exe`
 (90 KB). Copy it anywhere and run it; no installer is required.
 Settings are stored in `%LocalAppData%\SC2Optimizer\settings.txt`
 (one key=value line per setting; an old `settings.json` from the .NET 10

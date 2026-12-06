@@ -16,4 +16,4 @@ echo '--- SC2 Optimizer: build net48 Release ---'
 dotnet build src/SC2Optimizer/SC2Optimizer.csproj -c Release
 
 echo ''
-echo 'Done. Executable: src/SC2Optimizer/bin/Release/SC2Optimizer.exe'
+echo 'Done. Executable: src/SC2Optimizer/bin/Release/net48/SC2Optimizer.exe'

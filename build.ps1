@@ -18,4 +18,4 @@ dotnet build src\SC2Optimizer\SC2Optimizer.csproj -c Release
 if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
 
 Write-Host ''
-Write-Host 'Done. Executable: src\SC2Optimizer\bin\Release\SC2Optimizer.exe'
+Write-Host 'Done. Executable: src\SC2Optimizer\bin\Release\net48\SC2Optimizer.exe'
