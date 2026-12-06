@@ -3,23 +3,23 @@ namespace SC2Optimizer.Topology;
 /// <summary>Detected processor topology. All counts are measured at runtime.</summary>
 public sealed class CpuTopology
 {
-    public required string CpuModel { get; init; }
-    public required int PhysicalCores { get; init; }
-    public required int LogicalProcessors { get; init; }
-    public required int PerformancePhysicalCores { get; init; }
-    public required int EfficiencyPhysicalCores { get; init; }
-    public required IReadOnlyList<uint> PerformanceLogicalIds { get; init; }
-    public required IReadOnlyList<uint> EfficiencyLogicalIds { get; init; }
+    public string CpuModel { get; set; } = string.Empty;
+    public int PhysicalCores { get; set; }
+    public int LogicalProcessors { get; set; }
+    public int PerformancePhysicalCores { get; set; }
+    public int EfficiencyPhysicalCores { get; set; }
+    public IReadOnlyList<uint> PerformanceLogicalIds { get; set; } = Array.Empty<uint>();
+    public IReadOnlyList<uint> EfficiencyLogicalIds { get; set; } = Array.Empty<uint>();
 
     /// <summary>Raw CPU Set Ids reported by GetSystemCpuSetInformation, in P-core order.</summary>
-    public required IReadOnlyList<uint> PerformanceCpuSetIds { get; init; }
-    public required IReadOnlyList<uint> EfficiencyCpuSetIds { get; init; }
-    public required IReadOnlyList<uint> AllCpuSetIds { get; init; }
+    public IReadOnlyList<uint> PerformanceCpuSetIds { get; set; } = Array.Empty<uint>();
+    public IReadOnlyList<uint> EfficiencyCpuSetIds { get; set; } = Array.Empty<uint>();
+    public IReadOnlyList<uint> AllCpuSetIds { get; set; } = Array.Empty<uint>();
 
-    public required bool SmtEnabled { get; init; }
-    public required bool IsHybrid { get; init; }
-    public required int ProcessorGroups { get; init; }
-    public required string DetectionMethod { get; init; }
+    public bool SmtEnabled { get; set; }
+    public bool IsHybrid { get; set; }
+    public int ProcessorGroups { get; set; }
+    public string DetectionMethod { get; set; } = string.Empty;
 
     /// <summary>Example: "6P + 4E / 16 Threads". Computed dynamically.</summary>
     public string Summary =>

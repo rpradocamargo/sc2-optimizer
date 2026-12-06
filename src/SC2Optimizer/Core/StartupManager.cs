@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Reflection;
 using Microsoft.Win32;
 using SC2Optimizer.Diagnostics;
 
@@ -24,9 +26,8 @@ public static class StartupManager
                 return;
             if (enabled)
             {
-                string exe = Environment.ProcessPath
-                    ?? System.Diagnostics.Process.GetCurrentProcess().MainModule?.FileName
-                    ?? string.Empty;
+                string exe = Process.GetCurrentProcess().MainModule?.FileName
+                    ?? Assembly.GetExecutingAssembly().Location;
                 if (string.IsNullOrWhiteSpace(exe))
                     return;
                 key.SetValue(ValueName, $"\"{exe}\" --tray");

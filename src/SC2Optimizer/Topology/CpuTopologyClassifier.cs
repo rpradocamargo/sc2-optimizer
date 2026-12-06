@@ -12,24 +12,34 @@
 namespace SC2Optimizer.Topology;
 
 /// <summary>One logical processor as reported by the OS.</summary>
-public readonly record struct LogicalProcessorInfo(
-    byte LogicalProcessorIndex,
-    byte CoreIndex,
-    byte EfficiencyClass,
-    ushort Group = 0);
+public sealed class LogicalProcessorInfo
+{
+    public LogicalProcessorInfo(byte logicalProcessorIndex, byte coreIndex, byte efficiencyClass, ushort group = 0)
+    {
+        LogicalProcessorIndex = logicalProcessorIndex;
+        CoreIndex = coreIndex;
+        EfficiencyClass = efficiencyClass;
+        Group = group;
+    }
+
+    public byte LogicalProcessorIndex { get; set; }
+    public byte CoreIndex { get; set; }
+    public byte EfficiencyClass { get; set; }
+    public ushort Group { get; set; }
+}
 
 /// <summary>Result of classifying a raw list of logical processors.</summary>
-public sealed record CpuClassification
+public sealed class CpuClassification
 {
-    public required int PhysicalCores { get; init; }
-    public required int LogicalProcessors { get; init; }
-    public required int PerformancePhysicalCores { get; init; }
-    public required int EfficiencyPhysicalCores { get; init; }
-    public required IReadOnlyList<uint> PerformanceLogicalIds { get; init; }
-    public required IReadOnlyList<uint> EfficiencyLogicalIds { get; init; }
-    public required bool SmtEnabled { get; init; }
-    public required bool IsHybrid { get; init; }
-    public required int ProcessorGroups { get; init; }
+    public int PhysicalCores { get; set; }
+    public int LogicalProcessors { get; set; }
+    public int PerformancePhysicalCores { get; set; }
+    public int EfficiencyPhysicalCores { get; set; }
+    public IReadOnlyList<uint> PerformanceLogicalIds { get; set; } = Array.Empty<uint>();
+    public IReadOnlyList<uint> EfficiencyLogicalIds { get; set; } = Array.Empty<uint>();
+    public bool SmtEnabled { get; set; }
+    public bool IsHybrid { get; set; }
+    public int ProcessorGroups { get; set; }
 
     /// <summary>Example: "6P + 4E / 16 Threads". Computed, never hardcoded.</summary>
     public string Summary =>

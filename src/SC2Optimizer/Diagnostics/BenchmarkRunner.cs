@@ -5,23 +5,46 @@ using SC2Optimizer.Native;
 namespace SC2Optimizer.Diagnostics;
 
 /// <summary>One 500 ms sample of process and system CPU usage.</summary>
-public sealed record BenchmarkSample(
-    DateTime Timestamp,
-    double ProcessCpuPercent,
-    double SystemCpuPercent,
-    long WorkingSetMb);
+public sealed class BenchmarkSample
+{
+    public BenchmarkSample(DateTime timestamp, double processCpuPercent, double systemCpuPercent, long workingSetMb)
+    {
+        Timestamp = timestamp;
+        ProcessCpuPercent = processCpuPercent;
+        SystemCpuPercent = systemCpuPercent;
+        WorkingSetMb = workingSetMb;
+    }
+
+    public DateTime Timestamp { get; set; }
+    public double ProcessCpuPercent { get; set; }
+    public double SystemCpuPercent { get; set; }
+    public long WorkingSetMb { get; set; }
+}
 
 /// <summary>Summary of one benchmark leg (Default or Optimized).</summary>
-public sealed record BenchmarkLegResult(
-    string LegName,
-    TimeSpan Duration,
-    int SampleCount,
-    double AverageProcessCpuPercent,
-    double PeakProcessCpuPercent,
-    double AverageSystemCpuPercent,
-    double? ManualAverageFps,
-    double? ManualOnePercentLowFps)
+public sealed class BenchmarkLegResult
 {
+    public BenchmarkLegResult(string legName, TimeSpan duration, int sampleCount, double averageProcessCpuPercent, double peakProcessCpuPercent, double averageSystemCpuPercent, double? manualAverageFps, double? manualOnePercentLowFps)
+    {
+        LegName = legName;
+        Duration = duration;
+        SampleCount = sampleCount;
+        AverageProcessCpuPercent = averageProcessCpuPercent;
+        PeakProcessCpuPercent = peakProcessCpuPercent;
+        AverageSystemCpuPercent = averageSystemCpuPercent;
+        ManualAverageFps = manualAverageFps;
+        ManualOnePercentLowFps = manualOnePercentLowFps;
+    }
+
+    public string LegName { get; set; }
+    public TimeSpan Duration { get; set; }
+    public int SampleCount { get; set; }
+    public double AverageProcessCpuPercent { get; set; }
+    public double PeakProcessCpuPercent { get; set; }
+    public double AverageSystemCpuPercent { get; set; }
+    public double? ManualAverageFps { get; set; }
+    public double? ManualOnePercentLowFps { get; set; }
+
     public string ToSummaryLine() =>
         $"{LegName}: {SampleCount} samples over {Duration.TotalSeconds:F0}s, " +
         $"process CPU avg {AverageProcessCpuPercent:F1}% peak {PeakProcessCpuPercent:F1}%, " +

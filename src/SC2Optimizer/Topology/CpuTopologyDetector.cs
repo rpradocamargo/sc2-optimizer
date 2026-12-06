@@ -110,7 +110,17 @@ public static class CpuTopologyDetector
     // GetSystemCpuSetInformation
     // ------------------------------------------------------------------
 
-    private sealed record CpuSetEntry(uint CpuSetId, LogicalProcessorInfo Info);
+    private sealed class CpuSetEntry
+    {
+        public CpuSetEntry(uint cpuSetId, LogicalProcessorInfo info)
+        {
+            CpuSetId = cpuSetId;
+            Info = info;
+        }
+
+        public uint CpuSetId { get; set; }
+        public LogicalProcessorInfo Info { get; set; }
+    }
 
     private static List<CpuSetEntry> ReadCpuSets()
     {
@@ -223,7 +233,7 @@ public static class CpuTopologyDetector
             using var key = Registry.LocalMachine.OpenSubKey(
                 @"HARDWARE\DESCRIPTION\System\CentralProcessor\0");
             var name = key?.GetValue("ProcessorNameString") as string;
-            if (!string.IsNullOrWhiteSpace(name))
+            if (name != null && !string.IsNullOrWhiteSpace(name))
                 return name.Trim();
         }
         catch (Exception ex)

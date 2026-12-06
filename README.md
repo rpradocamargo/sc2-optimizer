@@ -10,8 +10,11 @@ and exactly three pages (Overview, Benchmark, Settings). No extra pages,
 no extra options. A selector dropdown and a small technical display are
 all the interface there is.
 
-- **Stack:** C# 13 / .NET 10, WPF with Windows 11 styling, P/Invoke only.
-  No Electron, no Chromium, no third-party native wrappers.
+- **Stack:** C# / .NET Framework 4.8, WPF with Windows 11 styling, P/Invoke only.
+  No Electron, no Chromium, no third-party native wrappers. The exe is
+  90 KB: .NET Framework 4.8 ships with Windows 10/11, so no runtime is
+  bundled and none needs to be installed. The old .NET 10 self-contained
+  165 MB build is gone.
 - **Idle cost:** a 2-second process check timer; virtually no CPU or memory
   while waiting for the game.
 - **Safety first:** only the StarCraft II process is ever modified, every
@@ -63,8 +66,9 @@ machine runs the app. Any other Intel or AMD CPU produces its own values.
 
 ## Build (Windows 11)
 
-Requirements: .NET 10 SDK (10.0.100 or later). No other runtime install
-is needed on the target machine; the publish is self-contained.
+Requirements: .NET SDK (any recent version; it builds the `net48` target
+with reference assemblies from NuGet). No runtime install is needed on
+the target machine: .NET Framework 4.8 ships with Windows 10/11.
 
 ```powershell
 .\build.ps1
@@ -74,12 +78,14 @@ Or manually:
 
 ```powershell
 dotnet run --project tests\TopologyTests\TopologyTests.csproj -c Release
-dotnet publish src\SC2Optimizer\SC2Optimizer.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish\win-x64
+dotnet build src\SC2Optimizer\SC2Optimizer.csproj -c Release
 ```
 
-The executable is `publish\win-x64\SC2Optimizer.exe`. Copy it anywhere and
-run it; no installer is required. Settings are stored in
-`%LocalAppData%\SC2Optimizer\settings.json`, logs in
+The executable is `src\SC2Optimizer\bin\Release\SC2Optimizer.exe`
+(90 KB). Copy it anywhere and run it; no installer is required.
+Settings are stored in `%LocalAppData%\SC2Optimizer\settings.txt`
+(one key=value line per setting; an old `settings.json` from the .NET 10
+build is ignored and defaults are used), logs in
 `%LocalAppData%\SC2Optimizer\logs\optimizer.log`.
 
 ## Usage
@@ -205,7 +211,7 @@ src/SC2Optimizer/
   Diagnostics/BenchmarkRunner.cs    500 ms CPU sampling, CSV, A/B legs
   Diagnostics/DiagnosticsLogger.cs  Log file
   Settings/AppSettings.cs           Settings model (six settings)
-  Settings/SettingsStore.cs         JSON persistence
+  Settings/SettingsStore.cs         Key=value persistence (settings.txt)
 tests/TopologyTests/                Linux-runnable classifier tests
-build.ps1 / build.sh                Build + publish scripts
+build.ps1 / build.sh                Build scripts (net48 Release, no publish)
 ```

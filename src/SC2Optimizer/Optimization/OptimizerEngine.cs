@@ -23,12 +23,23 @@ public enum PriorityMode
 }
 
 /// <summary>What was actually applied, for honest UI reporting.</summary>
-public sealed record OptimizationResult(
-    bool Success,
-    string ProfileDescription,
-    string CpuSetsDescription,
-    ProcessPriorityClass AppliedPriority,
-    string? ErrorMessage);
+public sealed class OptimizationResult
+{
+    public OptimizationResult(bool success, string profileDescription, string cpuSetsDescription, ProcessPriorityClass appliedPriority, string? errorMessage)
+    {
+        Success = success;
+        ProfileDescription = profileDescription;
+        CpuSetsDescription = cpuSetsDescription;
+        AppliedPriority = appliedPriority;
+        ErrorMessage = errorMessage;
+    }
+
+    public bool Success { get; set; }
+    public string ProfileDescription { get; set; }
+    public string CpuSetsDescription { get; set; }
+    public ProcessPriorityClass AppliedPriority { get; set; }
+    public string? ErrorMessage { get; set; }
+}
 
 /// <summary>
 /// Applies reversible CPU scheduling changes to the StarCraft II process

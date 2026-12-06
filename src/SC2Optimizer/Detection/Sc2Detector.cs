@@ -83,7 +83,7 @@ public sealed class Sc2Detector : IDisposable
             return false;
         try
         {
-            string? path = process.MainModule?.FileName;
+            string path = process.MainModule?.FileName ?? string.Empty;
             if (string.IsNullOrWhiteSpace(path))
                 return false;
             string fileName = Path.GetFileName(path);
@@ -94,8 +94,8 @@ public sealed class Sc2Detector : IDisposable
             // StarCraft II folder in the path when it is present in a
             // standard install, but accept the exact exe name alone so
             // non-standard installs are not wrongly rejected.
-            return path.Contains("StarCraft II", StringComparison.OrdinalIgnoreCase)
-                || path.Contains("StarCraft", StringComparison.OrdinalIgnoreCase);
+            return path.IndexOf("StarCraft II", StringComparison.OrdinalIgnoreCase) >= 0
+                || path.IndexOf("StarCraft", StringComparison.OrdinalIgnoreCase) >= 0;
         }
         catch
         {

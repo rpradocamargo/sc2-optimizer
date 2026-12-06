@@ -42,7 +42,7 @@ public static class DiagnosticsLogger
     {
         lock (Lock)
         {
-            return RecentLines.TakeLast(count).ToList();
+            return RecentLines.Skip(Math.Max(0, RecentLines.Count - count)).ToList();
         }
     }
 }
