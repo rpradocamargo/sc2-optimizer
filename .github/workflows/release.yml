@@ -1,0 +1,38 @@
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, for example v1.0.0"
+        required: true
+        default: "v1.0.0"
+permissions:
+  contents: write
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Run topology tests
+        run: dotnet run --project tests/TopologyTests/TopologyTests.csproj -c Release
+      - name: Publish win-x64
+        run: dotnet publish src/SC2Optimizer/SC2Optimizer.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish/win-x64
+      - name: SHA-256 checksum
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash publish/win-x64/SC2Optimizer.exe -Algorithm SHA256).Hash
+          $hash | Out-File publish/win-x64/SC2Optimizer.exe.sha256 -NoNewline
+          Write-Output "SHA256=$hash" >> $env:GITHUB_ENV
+      - name: Create GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          $notes = "SC2 Optimizer $env:TAG`n`nA tiny, open-source Windows 11 tray app that detects StarCraft II, reads real CPU topology with native Windows APIs, and applies reversible CPU scheduling optimizations.`n`nDownload SC2Optimizer.exe below and run it. No installer or runtime needed. It lives in the tray, green when optimized, grey when waiting.`n`nMinimal interface, modelled on Better Redragon King Pro 4K: tray flyout, sidebar with Overview, Benchmark, and Settings only. No in-game overlay, no hook, no injection. Benchmark FPS comes only from StarCraft II's own Ctrl+Alt+F overlay, typed in manually.`n`nSHA-256 of SC2Optimizer.exe: $env:SHA256"
+          gh release create $env:TAG publish/win-x64/SC2Optimizer.exe publish/win-x64/SC2Optimizer.exe.sha256 --title "SC2 Optimizer $env:TAG" --notes $notes
