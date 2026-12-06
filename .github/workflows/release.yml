@@ -25,8 +25,8 @@ jobs:
       - name: SHA-256 checksum
         shell: pwsh
         run: |
-          $hash = (Get-FileHash src/SC2Optimizer/bin/Release/SC2Optimizer.exe -Algorithm SHA256).Hash
-          $hash | Out-File src/SC2Optimizer/bin/Release/SC2Optimizer.exe.sha256 -NoNewline
+          $hash = (Get-FileHash src/SC2Optimizer/bin/Release/net48/SC2Optimizer.exe -Algorithm SHA256).Hash
+          $hash | Out-File src/SC2Optimizer/bin/Release/net48/SC2Optimizer.exe.sha256 -NoNewline
           Write-Output "SHA256=$hash" >> $env:GITHUB_ENV
       - name: Create GitHub release
         shell: pwsh
@@ -35,4 +35,4 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           $notes = "SC2 Optimizer $env:TAG`n`nA tiny, open-source Windows 11 tray app that detects StarCraft II, reads real CPU topology with native Windows APIs, and applies reversible CPU scheduling optimizations.`n`nDownload SC2Optimizer.exe below and run it. No installer or runtime needed: .NET Framework 4.8 ships with Windows 10/11. The exe is about 90 KB. It lives in the tray, green when optimized, grey when waiting.`n`nMinimal interface, modelled on Better Redragon King Pro 4K: tray flyout, sidebar with Overview, Benchmark, and Settings only. No in-game overlay, no hook, no injection. Benchmark FPS comes only from StarCraft II's own Ctrl+Alt+F overlay, typed in manually.`n`nSHA-256 of SC2Optimizer.exe: $env:SHA256"
-          gh release create $env:TAG src/SC2Optimizer/bin/Release/SC2Optimizer.exe src/SC2Optimizer/bin/Release/SC2Optimizer.exe.sha256 --title "SC2 Optimizer $env:TAG" --notes $notes
+          gh release create $env:TAG src/SC2Optimizer/bin/Release/net48/SC2Optimizer.exe src/SC2Optimizer/bin/Release/net48/SC2Optimizer.exe.sha256 --title "SC2 Optimizer $env:TAG" --notes $notes
