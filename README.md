@@ -38,6 +38,8 @@ Closing the window keeps the app watching from the tray. Right-click the tray ic
 - **Microsoft Store**: coming soon.
 - **GitHub**: download `SC2Optimizer.exe` from [Releases](../../releases) and run it. No installer, no runtime to install (.NET Framework 4.8 ships with Windows 10 and 11). Check the download against the `.sha256` file next to it.
 
+> **Windows SmartScreen warning.** The GitHub download isn't code-signed yet, so the first time you run it Windows may show *"Windows protected your PC"*. Click **More info**, then **Run anyway**. This happens with any new unsigned app and only once per download. The Microsoft Store version is signed by Microsoft and doesn't show the warning.
+
 If StarCraft II runs as administrator, Windows won't let a normal app touch it. The app will tell you and offer to restart itself as administrator.
 
 ## What it never does
@@ -55,6 +57,11 @@ dotnet build src/SC2Optimizer/SC2Optimizer.csproj -c Release -o publish
 WPF on .NET Framework 4.8, no dependencies. `packaging/build-msix.ps1` packs the Store build; `packaging/make-assets.ps1` redraws the icon and tiles. `SC2Optimizer.exe --shot file.png [light|dark]` renders the window to a PNG (that's how the screenshots are made).
 
 The interface follows the same design language as [Better Redragon King Pro 4K](https://github.com/rpradocamargo/better-redragon-king-pro-4k).
+
+## Support
+
+SC2 Optimizer is free, with no ads and no tracking. If it gave you smoother games, you can
+[**donate with PayPal**](https://www.paypal.com/donate/?hosted_button_id=7V8NP5HAPYMB6). The app also has a *Donate* button on its main screen and in the tray menu.
 
 ## License
 

@@ -27,6 +27,7 @@
     <SolidColorBrush x:Key="AccentPressed" Color="#3AA9E0"/>
     <SolidColorBrush x:Key="AccentText" Color="#00141F"/>
     <SolidColorBrush x:Key="AccentSoft" Color="#264CC2FF"/>
+    <SolidColorBrush x:Key="Heart" Color="#FF6B81"/>
 
     <SolidColorBrush x:Key="Calm" Color="#9DFFFFFF"/>
     <SolidColorBrush x:Key="Warn" Color="#FCE100"/>

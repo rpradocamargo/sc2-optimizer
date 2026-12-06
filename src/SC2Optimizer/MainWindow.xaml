@@ -152,6 +152,33 @@
                 </StackPanel>
             </Border>
 
+            <!-- ======================================================= support -->
+            <Border Style="{StaticResource CardBorder}" Padding="0" Margin="0,12,0,0">
+                <Border Style="{StaticResource RowFirst}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xEB51;" FontSize="18" Foreground="{DynamicResource Heart}"
+                                   VerticalAlignment="Center" Width="24" TextAlignment="Center"/>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,12,0">
+                            <TextBlock Style="{StaticResource BodyStrong}" Text="Support development"/>
+                            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
+                                       Text="Free, no ads. If it gave you smoother games, a donation keeps it going."/>
+                        </StackPanel>
+                        <Button Grid.Column="2" Style="{StaticResource PrimaryButton}" VerticalAlignment="Center" Click="OnDonate"
+                                ToolTip="Opens PayPal in your browser" AutomationProperties.Name="Donate with PayPal">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xEB51;" FontSize="13" Margin="0,1,0,0"/>
+                                <TextBlock Text="Donate" Margin="8,0,0,0"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Border>
+            </Border>
+
             <!-- ======================================================= footer -->
             <Grid Margin="4,12,4,0">
                 <TextBlock Style="{StaticResource Caption}" Foreground="{DynamicResource Faint}" VerticalAlignment="Center"

@@ -20,6 +20,8 @@ namespace SC2Optimizer
 
         public static new App Current { get { return (App)Application.Current; } }
 
+        public const string DonateUrl = "https://www.paypal.com/donate/?hosted_button_id=7V8NP5HAPYMB6";
+
         public static string Version
         {
             get
@@ -33,22 +35,28 @@ namespace SC2Optimizer
         {
             base.OnStartup(e);
 
+            int shot = Array.FindIndex(e.Args, a => a.Equals("--shot", StringComparison.OrdinalIgnoreCase));
+
             // One copy at a time: a second launch just brings the first window forward.
-            bool first;
-            _mutex = new Mutex(true, InstanceName, out first);
-            _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, InstanceName + ".Show");
-            if (!first)
+            // Screenshot runs skip this so they work next to a copy that is already running.
+            if (shot < 0)
             {
-                _showSignal.Set();
-                Shutdown();
-                return;
+                bool first;
+                _mutex = new Mutex(true, InstanceName, out first);
+                _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, InstanceName + ".Show");
+                if (!first)
+                {
+                    _showSignal.Set();
+                    Shutdown();
+                    return;
+                }
+                var listener = new Thread(() =>
+                {
+                    while (_showSignal.WaitOne())
+                        Dispatcher.BeginInvoke(new Action(ShowMain));
+                }) { IsBackground = true };
+                listener.Start();
             }
-            var listener = new Thread(() =>
-            {
-                while (_showSignal.WaitOne())
-                    Dispatcher.BeginInvoke(new Action(ShowMain));
-            }) { IsBackground = true };
-            listener.Start();
 
             Settings = Settings.Load();
             ThemeManager.Apply(Settings.Theme);
@@ -67,7 +75,6 @@ namespace SC2Optimizer
                 ShowMain();
 
             // --shot <file.png> [light|dark]: render the window to a PNG and exit (README / Store screenshots).
-            int shot = Array.FindIndex(e.Args, a => a.Equals("--shot", StringComparison.OrdinalIgnoreCase));
             if (shot >= 0 && shot + 1 < e.Args.Length)
             {
                 string file = e.Args[shot + 1];
@@ -116,9 +123,12 @@ namespace SC2Optimizer
         {
             try
             {
-                _mutex.ReleaseMutex();
-                _mutex.Dispose();
-                _mutex = null;
+                if (_mutex != null)
+                {
+                    _mutex.ReleaseMutex();
+                    _mutex.Dispose();
+                    _mutex = null;
+                }
                 Process.Start(new ProcessStartInfo(Process.GetCurrentProcess().MainModule.FileName) { Verb = "runas", UseShellExecute = true });
                 Quit();
             }

@@ -229,9 +229,12 @@ namespace SC2Optimizer
         private void OnRetry(object sender, RoutedEventArgs e) { App.Current.Optimizer.Retry(); }
         private void OnRestartAdmin(object sender, RoutedEventArgs e) { App.Current.RestartAsAdmin(); }
 
-        private void OnGitHub(object sender, RoutedEventArgs e)
+        private void OnGitHub(object sender, RoutedEventArgs e) { OpenUrl(RepoUrl); }
+        private void OnDonate(object sender, RoutedEventArgs e) { OpenUrl(App.DonateUrl); }
+
+        public static void OpenUrl(string url)
         {
-            try { Process.Start(new ProcessStartInfo(RepoUrl) { UseShellExecute = true }); } catch { }
+            try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch { }
         }
 
         // ------------------------------------------------------------------ screenshots

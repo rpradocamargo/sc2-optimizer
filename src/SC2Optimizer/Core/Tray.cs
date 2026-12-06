@@ -19,11 +19,14 @@ namespace SC2Optimizer.Core
             open.Click += delegate { App.Current.ShowMain(); };
             _toggle = new Forms.ToolStripMenuItem("Optimizer on") { CheckOnClick = false };
             _toggle.Click += delegate { App.Current.SetEnabled(!App.Current.Settings.Enabled); };
+            var donate = new Forms.ToolStripMenuItem("Donate…");
+            donate.Click += delegate { MainWindow.OpenUrl(App.DonateUrl); };
             var quit = new Forms.ToolStripMenuItem("Quit");
             quit.Click += delegate { App.Current.Quit(); };
             menu.Items.Add(open);
             menu.Items.Add(_toggle);
             menu.Items.Add(new Forms.ToolStripSeparator());
+            menu.Items.Add(donate);
             menu.Items.Add(quit);
 
             _icon = new Forms.NotifyIcon { ContextMenuStrip = menu, Visible = true, Text = "SC2 Optimizer" };
