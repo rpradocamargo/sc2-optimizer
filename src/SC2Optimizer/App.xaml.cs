@@ -1,108 +1,142 @@
+using System;
+using System.Diagnostics;
+using System.Linq;
+using System.Threading;
 using System.Windows;
-using System.Windows.Media;
-using Microsoft.Win32;
 using SC2Optimizer.Core;
-using SC2Optimizer.Diagnostics;
-using SC2Optimizer.Settings;
-using SC2Optimizer.Topology;
 
-namespace SC2Optimizer;
-
-public partial class App : System.Windows.Application
+namespace SC2Optimizer
 {
-    /// <summary>Topology detected once at startup and shared with the main window.</summary>
-    public CpuTopology Topology { get; set; } = null!;
-
-    public AppSettings Settings { get; private set; } = AppSettings.Defaults();
-
-    /// <summary>--tray: start hidden in the tray. --portable: skip Start with Windows registry behaviour.</summary>
-    public bool StartHidden { get; private set; }
-    public bool Portable { get; private set; }
-
-    protected override void OnStartup(StartupEventArgs e)
+    public partial class App : Application
     {
-        base.OnStartup(e);
-        foreach (string arg in e.Args)
+        private const string InstanceName = "SC2Optimizer.SingleInstance.v2";
+        private Mutex _mutex;
+        private EventWaitHandle _showSignal;
+
+        public Settings Settings { get; private set; }
+        public Optimizer Optimizer { get; private set; }
+        public Tray Tray { get; private set; }
+        public MainWindow Ui { get; private set; }
+
+        public static new App Current { get { return (App)Application.Current; } }
+
+        public static string Version
         {
-            if (arg == "--tray")
-                StartHidden = true;
-            if (arg == "--portable")
-                Portable = true;
+            get
+            {
+                var v = typeof(App).Assembly.GetName().Version;
+                return v.Major + "." + v.Minor + "." + v.Build;
+            }
         }
 
-        Settings = SettingsStore.Load();
-        ApplyAppearance(Settings.Appearance);
-        if (!Portable)
-            StartupManager.Apply(Settings.StartWithWindows, portable: false);
+        protected override void OnStartup(StartupEventArgs e)
+        {
+            base.OnStartup(e);
 
-        DiagnosticsLogger.Log("SC2 Optimizer started.");
-        Topology = CpuTopologyDetector.Detect();
-        DiagnosticsLogger.Log($"CPU: {Topology.DetailLine}");
+            // One copy at a time: a second launch just brings the first window forward.
+            bool first;
+            _mutex = new Mutex(true, InstanceName, out first);
+            _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, InstanceName + ".Show");
+            if (!first)
+            {
+                _showSignal.Set();
+                Shutdown();
+                return;
+            }
+            var listener = new Thread(() =>
+            {
+                while (_showSignal.WaitOne())
+                    Dispatcher.BeginInvoke(new Action(ShowMain));
+            }) { IsBackground = true };
+            listener.Start();
 
-        var main = new MainWindow(Settings, Portable);
-        MainWindow = main;
-        if (!StartHidden)
-            main.Show();
+            Settings = Settings.Load();
+            ThemeManager.Apply(Settings.Theme);
+
+            Optimizer = new Optimizer(CpuTopology.Detect(), Settings.Enabled);
+            Optimizer.GameClosed += OnGameClosed;
+
+            Ui = new MainWindow();
+            Tray = new Tray();
+            Optimizer.Changed += () => { Ui.Render(); Tray.Render(); };
+            Optimizer.Start();
+            Ui.Render();
+            Tray.Render();
+
+            if (!e.Args.Any(a => a.Equals("--tray", StringComparison.OrdinalIgnoreCase)))
+                ShowMain();
+
+            // --shot <file.png> [light|dark]: render the window to a PNG and exit (README / Store screenshots).
+            int shot = Array.FindIndex(e.Args, a => a.Equals("--shot", StringComparison.OrdinalIgnoreCase));
+            if (shot >= 0 && shot + 1 < e.Args.Length)
+            {
+                string file = e.Args[shot + 1];
+                if (shot + 2 < e.Args.Length)
+                {
+                    ThemeMode m;
+                    if (Enum.TryParse(e.Args[shot + 2], true, out m)) { ThemeManager.Apply(m); Ui.Render(); }
+                }
+                var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2.5) };
+                t.Tick += (s, a) => { t.Stop(); Ui.SaveShot(file); Quit(); };
+                t.Start();
+            }
+        }
+
+        public void ShowMain()
+        {
+            if (Ui == null) return;
+            Ui.Show();
+            if (Ui.WindowState == WindowState.Minimized) Ui.WindowState = WindowState.Normal;
+            Ui.Activate();
+        }
+
+        public void SetEnabled(bool on)
+        {
+            if (Settings.Enabled == on) return;
+            Settings.Enabled = on;
+            Settings.Save();
+            Optimizer.SetEnabled(on);
+            Ui.Render();
+            Tray.Render();
+        }
+
+        private void OnGameClosed()
+        {
+            if (!Settings.ExitWithGame) { Ui.ShowGoodGame(false); return; }
+            // A short goodbye, then step out of the way.
+            Ui.ShowGoodGame(true);
+            Tray.Notify("Good game", "StarCraft II closed, so SC2 Optimizer closed too. See you next match.");
+            var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2.4) };
+            t.Tick += (s, a) => { t.Stop(); Quit(); };
+            t.Start();
+        }
+
+        /// <summary>Relaunch elevated, for when StarCraft II itself runs as administrator.</summary>
+        public void RestartAsAdmin()
+        {
+            try
+            {
+                _mutex.ReleaseMutex();
+                _mutex.Dispose();
+                _mutex = null;
+                Process.Start(new ProcessStartInfo(Process.GetCurrentProcess().MainModule.FileName) { Verb = "runas", UseShellExecute = true });
+                Quit();
+            }
+            catch
+            {
+                // The user said no to the UAC prompt: keep running as we were.
+                bool ignored;
+                if (_mutex == null) _mutex = new Mutex(true, InstanceName, out ignored);
+            }
+        }
+
+        public static bool Quitting { get; private set; }
+
+        public void Quit()
+        {
+            Quitting = true;
+            if (Tray != null) Tray.Dispose();
+            Shutdown();
+        }
     }
-
-    /// <summary>Apply System (follow Windows), Light, or Dark. Sets every theme brush explicitly, so switching at runtime works.</summary>
-    public void ApplyAppearance(AppearanceMode mode)
-    {
-        bool light = mode switch
-        {
-            AppearanceMode.Light => true,
-            AppearanceMode.Dark => false,
-            _ => ReadWindowsLightTheme(),
-        };
-        ApplyTheme(light);
-    }
-
-    /// <summary>Reads HKCU ...\Themes\Personalize AppsUseLightTheme (1 = light, 0 = dark).</summary>
-    private static bool ReadWindowsLightTheme()
-    {
-        try
-        {
-            using var key = Registry.CurrentUser.OpenSubKey(
-                @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
-            if (key?.GetValue("AppsUseLightTheme") is int value)
-                return value != 0;
-        }
-        catch
-        {
-            // Default to light when the key cannot be read.
-        }
-        return true;
-    }
-
-    private void ApplyTheme(bool light)
-    {
-        if (light)
-        {
-            Set("WindowBackground", 0xF3, 0xF3, 0xF3);
-            Set("CardBackground", 0xFF, 0xFF, 0xFF);
-            Set("HoverBackground", 0xE8, 0xE8, 0xE8);
-            Set("SidebarBackground", 0xF9, 0xF9, 0xF9);
-            Set("SidebarSelectedBackground", 0xE8, 0xE8, 0xE8);
-            Set("PrimaryText", 0x1B, 0x1B, 0x1B);
-            Set("SecondaryText", 0x61, 0x61, 0x61);
-            Set("BorderBrush", 0xE0, 0xE0, 0xE0);
-        }
-        else
-        {
-            Set("WindowBackground", 0x20, 0x20, 0x20);
-            Set("CardBackground", 0x2B, 0x2B, 0x2B);
-            Set("HoverBackground", 0x3A, 0x3A, 0x3A);
-            Set("SidebarBackground", 0x1A, 0x1A, 0x1A);
-            Set("SidebarSelectedBackground", 0x33, 0x33, 0x33);
-            Set("PrimaryText", 0xFF, 0xFF, 0xFF);
-            Set("SecondaryText", 0xC7, 0xC7, 0xC7);
-            Set("BorderBrush", 0x3F, 0x3F, 0x3F);
-        }
-        // Green accent in both themes.
-        Set("AccentBrush", 0x16, 0xA3, 0x4A);
-        Set("StatusOkBrush", 0x16, 0xA3, 0x4A);
-    }
-
-    private void Set(string key, byte r, byte g, byte b) =>
-        Resources[key] = new SolidColorBrush(System.Windows.Media.Color.FromRgb(r, g, b));
 }

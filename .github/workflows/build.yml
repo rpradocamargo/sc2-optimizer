@@ -1,0 +1,80 @@
+﻿name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read   # lets SignPath download the unsigned build artifact
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Build (net48, single exe)
+        run: dotnet build src/SC2Optimizer/SC2Optimizer.csproj -c Release -o publish
+
+      - name: Upload unsigned build
+        id: unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: SC2Optimizer-unsigned
+          path: publish/SC2Optimizer.exe
+
+      # Optional code signing by SignPath Foundation (free for open source). Runs on release tags once the
+      # repository variable SIGNPATH_ORGANIZATION_ID and the secret SIGNPATH_API_TOKEN are set.
+      - name: Sign with SignPath
+        if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'sc2-optimizer' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      - name: Use the signed exe
+        if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != ''
+        shell: pwsh
+        run: Copy-Item signed/SC2Optimizer.exe publish/SC2Optimizer.exe -Force
+
+      - name: Checksum
+        shell: pwsh
+        run: (Get-FileHash publish/SC2Optimizer.exe -Algorithm SHA256).Hash.ToLower() + "  SC2Optimizer.exe" | Out-File -Encoding ascii publish/SC2Optimizer.exe.sha256
+
+      # Microsoft Store package. Uploaded unsigned: the Store signs it with Microsoft's certificate.
+      - name: Package MSIX
+        shell: pwsh
+        env:
+          MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
+          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+          MSIX_PUBLISHER_DISPLAY: ${{ vars.MSIX_PUBLISHER_DISPLAY }}
+        run: ./packaging/build-msix.ps1 -ExeDir publish -Out store/SC2Optimizer.msix
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SC2Optimizer
+          path: |
+            publish/SC2Optimizer.exe
+            publish/SC2Optimizer.exe.sha256
+            store/SC2Optimizer.msix
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            publish/SC2Optimizer.exe
+            publish/SC2Optimizer.exe.sha256

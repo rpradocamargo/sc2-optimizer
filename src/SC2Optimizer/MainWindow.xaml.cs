@@ -1,630 +1,276 @@
+using System;
 using System.ComponentModel;
 using System.Diagnostics;
-using System.IO;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
 using SC2Optimizer.Core;
-using SC2Optimizer.Detection;
-using SC2Optimizer.Diagnostics;
-using SC2Optimizer.Optimization;
-using SC2Optimizer.Settings;
-using SC2Optimizer.Topology;
-using SC2Optimizer.Views;
 
-namespace SC2Optimizer;
-
-public partial class MainWindow : Window
+namespace SC2Optimizer
 {
-    private enum Page { Overview, Benchmark, Settings }
-
-    private enum BenchmarkPhase { None, DefaultLegRunning, DefaultLegDone, OptimizedLegRunning, Done }
-
-    private readonly AppSettings _settings;
-    private readonly bool _portable;
-    private CpuTopology _topology;
-    private readonly Sc2Detector _detector;
-    private OptimizerEngine _engine;
-    private readonly BenchmarkRunner _benchmark = new();
-    private readonly TrayIconManager _tray;
-    private TrayFlyout? _flyout;
-
-    private bool _initializing = true;
-    private bool _isQuitting;
-    private bool _shutdownDone;
-    private AppStatus _status = AppStatus.Waiting;
-    private string _priorityText = "Above Normal";
-    private string _lastSeenText = "—";
-    private string _processText = string.Empty;
-    private BenchmarkPhase _benchmarkPhase = BenchmarkPhase.None;
-    private BenchmarkLegResult? _defaultLegResult;
-    private BenchmarkLegResult? _optimizedLegResult;
-
-    public MainWindow(AppSettings settings, bool portable)
+    /// <summary>
+    /// The only window. Motion follows the state the player is in:
+    /// waiting breathes slowly (calm, nothing to do), success lands with a small spring (good news is instant),
+    /// a problem arrives still and its explanation follows a beat later (room to read, no alarm).
+    /// Every animation is skipped when Windows animations are turned off.
+    /// </summary>
+    public partial class MainWindow : Window
     {
-        InitializeComponent();
-        _settings = settings;
-        _portable = portable;
-        _topology = ((App)System.Windows.Application.Current).Topology;
-        _detector = new Sc2Detector();
-        _engine = new OptimizerEngine(_topology);
-        _priorityText = PriorityDisplay(_settings.Priority);
+        private const string RepoUrl = "https://github.com/rpradocamargo/sc2-optimizer";
 
-        _tray = new TrayIconManager();
-        _tray.OpenRequested += (_, _) => ShowMainWindow();
-        _tray.FlyoutRequested += (_, _) => ShowFlyout();
-        _tray.RefreshRequested += (_, _) => RefreshNow();
-        _tray.QuitRequested += (_, _) => QuitApplication();
+        private bool _loading = true;
+        private OptState? _shown;
+        private bool _shownGame;
+        private bool _goodGame;
 
-        _detector.GameDetected += OnGameDetected;
-        _detector.GameExited += OnGameExited;
-        _benchmark.SampleTaken += (_, _) =>
-            Dispatcher.Invoke(() => BenchmarkStatusText.Text =
-                $"Benchmark running ({_benchmark.SampleCount} samples)…");
-
-        Closing += MainWindow_Closing;
-        Closed += MainWindow_Closed;
-
-        Initialize();
-    }
-
-    private void Initialize()
-    {
-        SchedulingCombo.ItemsSource = new[]
+        public MainWindow()
         {
-            "Automatic (recommended)",
-            "Performance cores prioritized",
-            "Windows default scheduling",
-        };
-        PriorityCombo.ItemsSource = new[]
-        {
-            "Windows default",
-            "Above Normal",
-            "High (advanced)",
-        };
-        AfterCloseCombo.ItemsSource = new[]
-        {
-            "Keep SC2 Optimizer open",
-            "Automatically close SC2 Optimizer",
-        };
-        AppearanceCombo.ItemsSource = new[]
-        {
-            "System (follow Windows)",
-            "Light",
-            "Dark",
-        };
+            InitializeComponent();
+            VersionText.Text = "v" + App.Version;
+            SourceInitialized += (s, e) => ThemeManager.ApplyFrame(this);
 
-        AutoOptimizeToggle.IsChecked = _settings.AutoOptimize;
-        SchedulingCombo.SelectedIndex = (int)_settings.Scheduling;
-        PriorityCombo.SelectedIndex = (int)_settings.Priority;
-        AfterCloseCombo.SelectedIndex = (int)_settings.AfterClose;
-        StartWithWindowsToggle.IsChecked = _settings.StartWithWindows;
-        AppearanceCombo.SelectedIndex = (int)_settings.Appearance;
+            var settings = App.Current.Settings;
+            EnabledSwitch.IsChecked = settings.Enabled;
+            (settings.ExitWithGame ? CloseApp : KeepOpen).IsChecked = true;
+            (settings.Theme == ThemeMode.Light ? ThemeLight : settings.Theme == ThemeMode.Dark ? ThemeDark : ThemeSystem).IsChecked = true;
 
-        _initializing = false;
-
-        UpdateOverview();
-        SetStatus(AppStatus.Waiting);
-        _detector.Check(); // Pick up a game that is already running.
-        _detector.Start();
-    }
-
-    // ------------------------------------------------------------------
-    // Pages and window behaviour
-    // ------------------------------------------------------------------
-
-    private void NavRadio_Checked(object sender, RoutedEventArgs e)
-    {
-        if (_initializing)
-            return;
-        if (NavOverviewRadio.IsChecked == true)
-            SelectPage(Page.Overview);
-        else if (NavBenchmarkRadio.IsChecked == true)
-            SelectPage(Page.Benchmark);
-        else if (NavSettingsRadio.IsChecked == true)
-            SelectPage(Page.Settings);
-    }
-
-    private void SelectPage(Page page)
-    {
-        OverviewPage.Visibility = page == Page.Overview ? Visibility.Visible : Visibility.Collapsed;
-        BenchmarkPage.Visibility = page == Page.Benchmark ? Visibility.Visible : Visibility.Collapsed;
-        SettingsPage.Visibility = page == Page.Settings ? Visibility.Visible : Visibility.Collapsed;
-    }
-
-    public void ShowMainWindow()
-    {
-        _flyout?.Hide();
-        Show();
-        if (WindowState == WindowState.Minimized)
-            WindowState = WindowState.Normal;
-        Activate();
-    }
-
-    public void ShowSettingsPage()
-    {
-        ShowMainWindow();
-        NavSettingsRadio.IsChecked = true;
-    }
-
-    public void ShowFlyout()
-    {
-        _flyout ??= new TrayFlyout(ShowMainWindow, RefreshNow, QuitApplication, ShowSettingsPage);
-        _flyout.Update(_status, _topology.Summary, _priorityText, _lastSeenText, _processText);
-        _flyout.ShowFlyout();
-    }
-
-    public void RefreshNow()
-    {
-        try
-        {
-            var fresh = CpuTopologyDetector.Detect();
-            if (!_engine.IsApplied)
-            {
-                _topology = fresh;
-                _engine = new OptimizerEngine(fresh);
-                ((App)System.Windows.Application.Current).Topology = fresh;
-            }
-            UpdateOverview();
-            _detector.Check();
-            DiagnosticsLogger.Log("Refreshed.");
+            var cpu = App.Current.Optimizer.Cpu;
+            CpuModel.Text = cpu.Model;
+            CpuSummary.Text = cpu.Summary;
+            CpuPCores.Text = cpu.IsHybrid ? "P-cores " + cpu.PerformanceRange : "No E-cores";
+            _loading = false;
         }
-        catch (Exception ex)
+
+        private static bool Motion { get { return SystemParameters.ClientAreaAnimation; } }
+
+        // ------------------------------------------------------------------ state → screen
+
+        public void Render()
         {
-            DiagnosticsLogger.Log($"Refresh failed: {ex.Message}");
+            var o = App.Current.Optimizer;
+            var cpu = o.Cpu;
+            if (o.State != OptState.Waiting) _goodGame = false;
+
+            string title, detail, meta = "", icon;
+            string ring = "Accent";
+            bool filled = false, breathe = false;
+
+            switch (o.State)
+            {
+                case OptState.Optimized:
+                    title = "On your performance cores";
+                    detail = string.Format("StarCraft II is running on {0} P-cores ({1} threads), clear of the E-cores. GL HF.",
+                        cpu.PerformanceCores, cpu.PerformanceLogical.Count);
+                    meta = "Since " + o.Since.ToString("t") + "  ·  PID " + o.GamePid;
+                    icon = ""; filled = true;
+                    break;
+
+                case OptState.Waiting:
+                    if (_goodGame)
+                    {
+                        title = "Good game";
+                        detail = "Ready for the next one. Launch StarCraft II again and it goes straight to your P-cores.";
+                    }
+                    else
+                    {
+                        title = "Ready when you are";
+                        detail = "Launch StarCraft II and it moves to your performance cores the moment it starts.";
+                    }
+                    meta = "Watching for SC2_x64.exe";
+                    icon = ""; breathe = true;
+                    break;
+
+                case OptState.NothingToTune:
+                    title = "Nothing to tune here";
+                    detail = "Every core in this processor is a performance core, so Windows already gives StarCraft II the best ones. We're leaving it alone.";
+                    icon = ""; ring = "Calm";
+                    break;
+
+                case OptState.Blocked:
+                    title = "Windows didn't let us in";
+                    detail = "StarCraft II seems to run as administrator and the optimizer doesn't. That's a permissions mismatch, not something you did. Restart as administrator and it'll pick the game up right away.";
+                    meta = o.Error;
+                    icon = ""; ring = "Warn";
+                    break;
+
+                default: // Paused
+                    title = "Paused";
+                    detail = o.GameRunning
+                        ? "StarCraft II is running with Windows' default scheduling. Switch the optimizer on to move it to your P-cores now."
+                        : "StarCraft II will use Windows' default scheduling. Switch the optimizer on whenever you want your P-cores back.";
+                    icon = ""; ring = "Faint";
+                    break;
+            }
+
+            bool changed = _shown != o.State || _shownGame != o.GameRunning;
+            StatusTitle.Text = title;
+            StatusDetail.Text = detail;
+            StatusMeta.Text = meta ?? "";
+            StatusMeta.Visibility = string.IsNullOrEmpty(meta) ? Visibility.Collapsed : Visibility.Visible;
+            BlockedActions.Visibility = o.State == OptState.Blocked ? Visibility.Visible : Visibility.Collapsed;
+
+            OrbIcon.Text = icon;
+            OrbIcon.SetResourceReference(ForegroundProperty, ring);
+            OrbRing.SetResourceReference(Shape_Stroke, ring);
+            OrbFill.Opacity = filled ? 1 : 0;
+
+            if (EnabledSwitch.IsChecked != App.Current.Settings.Enabled)
+            {
+                _loading = true;
+                EnabledSwitch.IsChecked = App.Current.Settings.Enabled;
+                _loading = false;
+            }
+
+            if (changed) Animate(o.State, breathe, filled, _shown == null);
+            _shown = o.State;
+            _shownGame = o.GameRunning;
         }
-    }
 
-    public void QuitApplication()
-    {
-        if (_isQuitting)
-            return;
-        _isQuitting = true;
-        _flyout?.Hide();
-        Close();
-        System.Windows.Application.Current.Shutdown();
-    }
+        private static readonly DependencyProperty Shape_Stroke = System.Windows.Shapes.Shape.StrokeProperty;
 
-    private void MainWindow_Closing(object? sender, CancelEventArgs e)
-    {
-        if (_isQuitting)
-            return;
-        // Closing the window hides it to the tray and keeps it running.
-        // Quit lives in the tray menu and in the flyout.
-        e.Cancel = true;
-        Hide();
-        _flyout?.Hide();
-        DiagnosticsLogger.Log("Hidden to tray.");
-    }
-
-    private void MainWindow_Closed(object? sender, EventArgs e)
-    {
-        if (_shutdownDone)
-            return;
-        _shutdownDone = true;
-        _detector.Stop();
-        if (_benchmark.IsRunning)
+        /// <summary>The game just closed and we're staying open (or about to leave).</summary>
+        public void ShowGoodGame(bool leaving)
         {
-            try { _benchmark.StopLeg(null, null); } catch { /* best effort */ }
-        }
-        _engine.Restore();
-        _tray.Dispose();
-        _benchmark.Dispose();
-        _detector.Dispose();
-    }
-
-    // ------------------------------------------------------------------
-    // Overview: small technical display
-    // ------------------------------------------------------------------
-
-    private void UpdateOverview()
-    {
-        CpuModelText.Text = $"CPU: {_topology.CpuModel}";
-        TopologyText.Text = $"Topology: {_topology.Summary}";
-        TilePCores.Text = _topology.PerformancePhysicalCores.ToString();
-        TileECores.Text = _topology.EfficiencyPhysicalCores.ToString();
-        TileThreads.Text = _topology.LogicalProcessors.ToString();
-        TilePriority.Text = _priorityText;
-        ProfileQuietText.Text = PlainProfileText();
-        UpdateRing();
-        RefreshFlyout();
-    }
-
-    private void UpdateRing()
-    {
-        // P-core share: P-core logical processors over all logical
-        // processors, computed live. i5-13400F: 12 of 16 = 75%.
-        double share = _topology.LogicalProcessors > 0
-            ? (double)_topology.PerformanceLogicalIds.Count / _topology.LogicalProcessors
-            : 0;
-        RingPercentText.Text = $"{Math.Round(share * 100)}%";
-        RingDetailText.Text =
-            $"{_topology.PerformanceLogicalIds.Count} of {_topology.LogicalProcessors} logical processors";
-        double circumference = 2 * Math.PI * 65;
-        RingArc.StrokeDashArray = new DoubleCollection
-        {
-            share * circumference,
-            (1 - share) * circumference,
-        };
-    }
-
-    private string PlainProfileText() => _settings.Scheduling switch
-    {
-        SchedulingMode.PerformanceCores => "Performance cores first.",
-        SchedulingMode.WindowsDefault => "Windows default scheduling.",
-        _ => _topology.IsHybrid
-            ? "Automatic: P-cores first when the game runs."
-            : "Automatic: Windows default scheduling on this CPU.",
-    };
-
-    private static string PriorityDisplay(PriorityMode mode) => mode switch
-    {
-        PriorityMode.AboveNormal => "Above Normal",
-        PriorityMode.High => "High",
-        _ => "Normal",
-    };
-
-    private static string PriorityDisplay(ProcessPriorityClass priority) => priority switch
-    {
-        ProcessPriorityClass.AboveNormal => "Above Normal",
-        ProcessPriorityClass.High => "High",
-        ProcessPriorityClass.Normal => "Normal",
-        _ => priority.ToString(),
-    };
-
-    private void SetStatus(AppStatus status)
-    {
-        _status = status;
-        Dispatcher.Invoke(() =>
-        {
-            string text = AppStatusText.Text(status);
-            string shortText = status switch
+            _goodGame = !leaving;
+            if (leaving)
             {
-                AppStatus.Optimized => "Optimized",
-                AppStatus.Detected => "Detected",
-                AppStatus.Failed => "Failed",
-                AppStatus.Closed => "Closed",
-                _ => "Waiting",
-            };
-            string brushKey = status switch
-            {
-                AppStatus.Optimized or AppStatus.Detected => "StatusOkBrush",
-                AppStatus.Failed => "StatusBadBrush",
-                _ => "StatusWaitingBrush",
-            };
-            var brush = (System.Windows.Media.Brush)System.Windows.Application.Current.Resources[brushKey];
-            OverviewStatusText.Text = text;
-            OverviewStatusDot.Fill = brush;
-            SidebarStatusText.Text = shortText;
-            SidebarStatusDot.Fill = brush;
-            SidebarProgressBar.Background = status == AppStatus.Optimized
-                ? (System.Windows.Media.Brush)System.Windows.Application.Current.Resources["StatusOkBrush"]
-                : (System.Windows.Media.Brush)System.Windows.Application.Current.Resources["StatusWaitingBrush"];
-
-            if (status == AppStatus.Optimized)
-            {
-                OptimizeButton.IsEnabled = false;
-                OptimizeButton.Content = "Optimized";
-                OptimizeHint.Text = "Optimizations applied. They are restored when the game closes.";
-            }
-            else if (_detector.IsGameRunning)
-            {
-                OptimizeButton.IsEnabled = true;
-                OptimizeButton.Content = "Optimize now";
-                OptimizeHint.Text = "Apply the selected profile now.";
-            }
-            else
-            {
-                OptimizeButton.IsEnabled = false;
-                OptimizeButton.Content = "Optimize now";
-                OptimizeHint.Text = "Start StarCraft II to optimize.";
-            }
-
-            _tray.SetStatus(status);
-            RefreshFlyout();
-        });
-    }
-
-    private void RefreshFlyout()
-    {
-        if (_flyout?.IsVisible == true)
-            _flyout.Update(_status, _topology.Summary, _priorityText, _lastSeenText, _processText);
-    }
-
-    private void UpdateProcessInfo(Process? process)
-    {
-        Dispatcher.Invoke(() =>
-        {
-            if (process is null)
-            {
-                PidText.Text = "Process: —";
-                _processText = string.Empty;
+                StatusTitle.Text = "Good game";
+                StatusDetail.Text = "StarCraft II closed, so the optimizer is stepping out too. See you next match.";
+                StatusMeta.Visibility = Visibility.Collapsed;
+                OrbIcon.Text = "";
+                OrbRing.BeginAnimation(OpacityProperty, null);
+                FadeText();
                 return;
             }
-            PidText.Text = $"Process: {process.ProcessName}.exe  •  PID {process.Id}";
-            _processText = $"PID {process.Id}";
-        });
-    }
-
-    // ------------------------------------------------------------------
-    // Game lifecycle
-    // ------------------------------------------------------------------
-
-    private void OnGameDetected(object? sender, Process process)
-    {
-        _lastSeenText = "just now";
-        UpdateProcessInfo(process);
-        if (_settings.AutoOptimize)
-        {
-            ApplyOptimization(process);
+            Render();
+            FadeText();
         }
-        else
-        {
-            SetStatus(AppStatus.Detected);
-            ProfileText.Text = "Profile: automatic optimization is off";
-            PriorityText.Text = "Priority: unchanged";
-        }
-    }
 
-    private void OnGameExited(object? sender, Process process)
-    {
-        if (_benchmark.IsRunning)
+        private void Animate(OptState state, bool breathe, bool success, bool first)
         {
-            try { _benchmark.StopLeg(null, null); } catch { /* best effort */ }
-            _benchmarkPhase = BenchmarkPhase.None;
-            Dispatcher.Invoke(() =>
+            // stop whatever the previous state was doing
+            OrbRing.BeginAnimation(OpacityProperty, null);
+            OrbRing.Opacity = 1;
+            OrbGlow.BeginAnimation(OpacityProperty, null);
+            OrbGlow.Opacity = success ? 1 : 0;
+            OrbScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+            OrbScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+
+            if (!Motion || first && !breathe) return;
+
+            if (!first) FadeText(state == OptState.Blocked ? 350 : 0);
+
+            if (breathe)
             {
-                BenchmarkButton.Content = "Start A/B benchmark";
-                StopBenchmarkButton.IsEnabled = false;
-            });
-        }
-
-        _engine.Restore();
-        _lastSeenText = DateTime.Now.ToString("HH:mm");
-        UpdateProcessInfo(null);
-        Dispatcher.Invoke(() =>
-        {
-            ProfileText.Text = "Profile: restored to original settings";
-            PriorityText.Text = "Priority: restored";
-        });
-        _priorityText = PriorityDisplay(_settings.Priority);
-        UpdateOverview();
-        SetStatus(AppStatus.Waiting);
-        DiagnosticsLogger.Log("Returned to waiting mode.");
-
-        if (_settings.AfterClose == AfterCloseAction.AutoClose)
-            Dispatcher.Invoke(QuitApplication);
-    }
-
-    private void ApplyOptimization(Process process)
-    {
-        var result = _engine.Apply(process, _settings);
-        Dispatcher.Invoke(() =>
-        {
-            if (result.Success)
-            {
-                SetStatus(AppStatus.Optimized);
-                ProfileText.Text = $"Profile: {result.ProfileDescription} — {result.CpuSetsDescription}";
-                PriorityText.Text = $"Priority: {result.AppliedPriority}";
-                _priorityText = PriorityDisplay(result.AppliedPriority);
-                TilePriority.Text = _priorityText;
+                // slow, even breathing: present, not busy
+                var b = new DoubleAnimation(1.0, 0.35, TimeSpan.FromMilliseconds(1600))
+                {
+                    AutoReverse = true,
+                    RepeatBehavior = RepeatBehavior.Forever,
+                    EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
+                };
+                OrbRing.BeginAnimation(OpacityProperty, b);
             }
-            else
+            else if (success && !first)
             {
-                SetStatus(AppStatus.Failed);
-                ProfileText.Text = $"Profile: failed — {result.ErrorMessage}";
-                PriorityText.Text = $"Priority: {process.PriorityClass} (unchanged)";
-            }
-        });
-    }
-
-    // ------------------------------------------------------------------
-    // Overview buttons
-    // ------------------------------------------------------------------
-
-    private void OptimizeButton_Click(object sender, RoutedEventArgs e)
-    {
-        var process = _detector.CurrentProcess;
-        if (process is null)
-        {
-            DiagnosticsLogger.Log("Optimize now: StarCraft II is not running.");
-            return;
-        }
-        ApplyOptimization(process);
-    }
-
-    private void RefreshButton_Click(object sender, RoutedEventArgs e) => RefreshNow();
-
-    // ------------------------------------------------------------------
-    // Settings
-    // ------------------------------------------------------------------
-
-    private void SettingChanged(object sender, RoutedEventArgs e)
-    {
-        if (_initializing)
-            return;
-        _settings.AutoOptimize = AutoOptimizeToggle.IsChecked == true;
-        _settings.Scheduling = (SchedulingMode)Math.Max(0, SchedulingCombo.SelectedIndex);
-        _settings.Priority = (PriorityMode)Math.Max(0, PriorityCombo.SelectedIndex);
-        _settings.AfterClose = (AfterCloseAction)Math.Max(0, AfterCloseCombo.SelectedIndex);
-        _settings.StartWithWindows = StartWithWindowsToggle.IsChecked == true;
-        _settings.Appearance = (AppearanceMode)Math.Max(0, AppearanceCombo.SelectedIndex);
-        SettingsStore.Save(_settings);
-        ((App)System.Windows.Application.Current).ApplyAppearance(_settings.Appearance);
-        if (!_portable)
-            StartupManager.Apply(_settings.StartWithWindows, portable: false);
-        _priorityText = PriorityDisplay(_settings.Priority);
-        UpdateOverview();
-        DiagnosticsLogger.Log(
-            $"Settings saved: AutoOptimize={_settings.AutoOptimize}, Scheduling={_settings.Scheduling}, " +
-            $"Priority={_settings.Priority}, AfterClose={_settings.AfterClose}, " +
-            $"StartWithWindows={_settings.StartWithWindows}, Appearance={_settings.Appearance}.");
-    }
-
-    private void RestoreDefaultsButton_Click(object sender, RoutedEventArgs e)
-    {
-        var defaults = AppSettings.Defaults();
-        _settings.AutoOptimize = defaults.AutoOptimize;
-        _settings.Scheduling = defaults.Scheduling;
-        _settings.Priority = defaults.Priority;
-        _settings.AfterClose = defaults.AfterClose;
-        _settings.StartWithWindows = defaults.StartWithWindows;
-        _settings.Appearance = defaults.Appearance;
-        SettingsStore.Save(_settings);
-
-        _initializing = true;
-        AutoOptimizeToggle.IsChecked = _settings.AutoOptimize;
-        SchedulingCombo.SelectedIndex = (int)_settings.Scheduling;
-        PriorityCombo.SelectedIndex = (int)_settings.Priority;
-        AfterCloseCombo.SelectedIndex = (int)_settings.AfterClose;
-        StartWithWindowsToggle.IsChecked = _settings.StartWithWindows;
-        AppearanceCombo.SelectedIndex = (int)_settings.Appearance;
-        _initializing = false;
-
-        ((App)System.Windows.Application.Current).ApplyAppearance(_settings.Appearance);
-        if (!_portable)
-            StartupManager.Apply(_settings.StartWithWindows, portable: false);
-        _priorityText = PriorityDisplay(_settings.Priority);
-        UpdateOverview();
-        DiagnosticsLogger.Log("Settings restored to defaults.");
-    }
-
-    private void OpenLogLink_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            Directory.CreateDirectory(DiagnosticsLogger.LogDirectory);
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = "explorer.exe",
-                Arguments = $"\"{DiagnosticsLogger.LogDirectory}\"",
-                UseShellExecute = true,
-            });
-        }
-        catch (Exception ex)
-        {
-            DiagnosticsLogger.Log($"Could not open log folder: {ex.Message}");
-        }
-    }
-
-    // ------------------------------------------------------------------
-    // A/B benchmark
-    // ------------------------------------------------------------------
-
-    private void BenchmarkButton_Click(object sender, RoutedEventArgs e)
-    {
-        var process = _detector.CurrentProcess;
-        if (process is null)
-        {
-            DiagnosticsLogger.Log("Benchmark: StarCraft II is not running.");
-            BenchmarkStatusText.Text = "StarCraft II is not running.";
-            return;
-        }
-
-        switch (_benchmarkPhase)
-        {
-            case BenchmarkPhase.None:
-            case BenchmarkPhase.Done:
-                // Leg 1: Windows default scheduling. Restore first so the
-                // leg is a true baseline.
-                _engine.Restore();
-                _defaultLegResult = null;
-                _optimizedLegResult = null;
-                _benchmark.StartLeg("Default", process);
-                _benchmarkPhase = BenchmarkPhase.DefaultLegRunning;
-                BenchmarkButton.Content = "Start optimized leg";
-                BenchmarkButton.IsEnabled = false;
-                StopBenchmarkButton.IsEnabled = true;
-                BenchmarkStatusText.Text = "Leg 1 of 2 running: Windows default scheduling. Play the same heavy scene (e.g. a large co-op battle) for both legs.";
-                BenchmarkResultText.Text = string.Empty;
-                break;
-
-            case BenchmarkPhase.DefaultLegDone:
-                // Leg 2: optimized configuration.
-                ApplyOptimization(process);
-                _benchmark.StartLeg("Optimized", process);
-                _benchmarkPhase = BenchmarkPhase.OptimizedLegRunning;
-                BenchmarkButton.IsEnabled = false;
-                StopBenchmarkButton.IsEnabled = true;
-                BenchmarkStatusText.Text = "Leg 2 of 2 running: optimized configuration. Play the same scene as leg 1.";
-                break;
-        }
-    }
-
-    private void StopBenchmarkButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (!_benchmark.IsRunning)
-            return;
-
-        double? avgFps = ParseFps(AvgFpsBox.Text);
-        double? lowFps = ParseFps(LowFpsBox.Text);
-        var result = _benchmark.StopLeg(avgFps, lowFps);
-        StopBenchmarkButton.IsEnabled = false;
-
-        if (_benchmarkPhase == BenchmarkPhase.DefaultLegRunning)
-        {
-            _defaultLegResult = result;
-            _benchmarkPhase = BenchmarkPhase.DefaultLegDone;
-            BenchmarkButton.IsEnabled = true;
-            BenchmarkStatusText.Text = "Leg 1 finished. Enter the FPS values for leg 1 if you have them, then start the optimized leg and play the same scene.";
-            BenchmarkResultText.Text = result.ToSummaryLine();
-        }
-        else if (_benchmarkPhase == BenchmarkPhase.OptimizedLegRunning)
-        {
-            _optimizedLegResult = result;
-            _benchmarkPhase = BenchmarkPhase.Done;
-            BenchmarkButton.IsEnabled = true;
-            BenchmarkButton.Content = "Start A/B benchmark";
-            BenchmarkStatusText.Text = "A/B benchmark complete.";
-            BenchmarkResultText.Text = BuildComparison();
-        }
-    }
-
-    private static double? ParseFps(string text) =>
-        double.TryParse(text, System.Globalization.NumberStyles.Float,
-            System.Globalization.CultureInfo.InvariantCulture, out double value) && value > 0
-            ? value
-            : null;
-
-    private string BuildComparison()
-    {
-        if (_defaultLegResult is null || _optimizedLegResult is null)
-            return "Comparison unavailable: both legs are required.";
-
-        var d = _defaultLegResult;
-        var o = _optimizedLegResult;
-        var lines = new List<string>
-        {
-            d.ToSummaryLine(),
-            o.ToSummaryLine(),
-        };
-
-        if (d.ManualAverageFps.HasValue && o.ManualAverageFps.HasValue)
-        {
-            double avgDelta = o.ManualAverageFps.Value - d.ManualAverageFps.Value;
-            double lowDelta = (o.ManualOnePercentLowFps ?? 0) - (d.ManualOnePercentLowFps ?? 0);
-            lines.Add(avgDelta > 0
-                ? $"Average FPS: {d.ManualAverageFps:F0} → {o.ManualAverageFps:F0} ({avgDelta:+0;-0} FPS with optimization)."
-                : avgDelta < 0
-                    ? $"Average FPS: {d.ManualAverageFps:F0} → {o.ManualAverageFps:F0} ({avgDelta:+0;-0} FPS with optimization). Optimization did not help this scene; Windows default scheduling is the better choice here."
-                    : "Average FPS unchanged between the two legs.");
-            if (d.ManualOnePercentLowFps.HasValue && o.ManualOnePercentLowFps.HasValue)
-            {
-                lines.Add(lowDelta > 0
-                    ? $"1% low FPS improved by {lowDelta:F0} FPS with optimization (better frame pacing)."
-                    : lowDelta < 0
-                        ? $"1% low FPS fell by {-lowDelta:F0} FPS with optimization."
-                        : "1% low FPS unchanged between the two legs.");
+                // the "locked in" moment: a small, confident spring and a glow that settles
+                var pop = new DoubleAnimation(0.86, 1.0, TimeSpan.FromMilliseconds(460))
+                {
+                    EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.45 },
+                };
+                OrbScale.BeginAnimation(ScaleTransform.ScaleXProperty, pop);
+                OrbScale.BeginAnimation(ScaleTransform.ScaleYProperty, pop);
+                OrbGlow.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(600))
+                {
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                });
             }
         }
-        else
+
+        /// <summary>New words settle in with a short fade and a 4 px rise. A delay gives bad news a beat before the explanation.</summary>
+        private void FadeText(int delayMs = 0)
         {
-            lines.Add("No FPS values were entered, so no FPS claim is made. " +
-                $"Process CPU: default avg {d.AverageProcessCpuPercent:F1}% vs optimized avg {o.AverageProcessCpuPercent:F1}%. " +
-                "CPU usage alone does not prove better frame pacing; repeat with FPS values from StarCraft II's own overlay (Ctrl+Alt+F) for a real verdict.");
+            if (!Motion) return;
+            var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+            var begin = TimeSpan.FromMilliseconds(delayMs);
+            var detailFade = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease, BeginTime = begin };
+            StatusTitle.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180)) { EasingFunction = ease });
+            StatusDetail.BeginAnimation(OpacityProperty, detailFade);
+            BlockedActions.BeginAnimation(OpacityProperty, detailFade);
+            TextShift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(4, 0, TimeSpan.FromMilliseconds(240)) { EasingFunction = ease });
         }
 
-        string comparison = string.Join(Environment.NewLine, lines);
-        DiagnosticsLogger.Log("A/B comparison:" + Environment.NewLine + comparison);
-        return comparison;
+        // ------------------------------------------------------------------ choices
+
+        private void OnEnabledChanged(object sender, RoutedEventArgs e)
+        {
+            if (_loading) return;
+            App.Current.SetEnabled(EnabledSwitch.IsChecked == true);
+        }
+
+        private void OnAfterChanged(object sender, RoutedEventArgs e)
+        {
+            if (_loading) return;
+            App.Current.Settings.ExitWithGame = CloseApp.IsChecked == true;
+            App.Current.Settings.Save();
+        }
+
+        private void OnThemeChanged(object sender, RoutedEventArgs e)
+        {
+            if (_loading) return;
+            var mode = ThemeLight.IsChecked == true ? ThemeMode.Light : ThemeDark.IsChecked == true ? ThemeMode.Dark : ThemeMode.System;
+            App.Current.Settings.Theme = mode;
+            App.Current.Settings.Save();
+            ThemeManager.Apply(mode);
+            Render();
+        }
+
+        private void OnRetry(object sender, RoutedEventArgs e) { App.Current.Optimizer.Retry(); }
+        private void OnRestartAdmin(object sender, RoutedEventArgs e) { App.Current.RestartAsAdmin(); }
+
+        private void OnGitHub(object sender, RoutedEventArgs e)
+        {
+            try { Process.Start(new ProcessStartInfo(RepoUrl) { UseShellExecute = true }); } catch { }
+        }
+
+        // ------------------------------------------------------------------ screenshots
+
+        public void SaveShot(string file)
+        {
+            var root = (FrameworkElement)Content;
+            const double scale = 2.0;
+            var rtb = new RenderTargetBitmap((int)(root.ActualWidth * scale), (int)(root.ActualHeight * scale), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
+            var dv = new DrawingVisual();
+            using (var dc = dv.RenderOpen())
+            {
+                dc.DrawRectangle((Brush)FindResource("Bg"), null, new Rect(0, 0, root.ActualWidth, root.ActualHeight));
+                dc.DrawRectangle(new VisualBrush(root), null, new Rect(0, 0, root.ActualWidth, root.ActualHeight));
+            }
+            rtb.Render(dv);
+            var enc = new PngBitmapEncoder();
+            enc.Frames.Add(BitmapFrame.Create(rtb));
+            using (var fs = System.IO.File.Create(file)) enc.Save(fs);
+        }
+
+        // ------------------------------------------------------------------ window
+
+        private void OnMinimize(object sender, RoutedEventArgs e) { WindowState = WindowState.Minimized; }
+        private void OnClose(object sender, RoutedEventArgs e) { Close(); }
+
+        /// <summary>Closing hides to the tray, so the game is still looked after. Quit lives in the tray menu.</summary>
+        protected override void OnClosing(CancelEventArgs e)
+        {
+            if (App.Quitting) return;
+            e.Cancel = true;
+            Hide();
+            var s = App.Current.Settings;
+            if (!s.TrayHintShown)
+            {
+                s.TrayHintShown = true;
+                s.Save();
+                App.Current.Tray.Notify("Still on watch", "SC2 Optimizer keeps looking after StarCraft II from here. Right-click the icon to quit.");
+            }
+        }
     }
 }
