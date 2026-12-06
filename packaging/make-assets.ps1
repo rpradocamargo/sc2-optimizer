@@ -85,4 +85,5 @@ Save-Png 44 44 (Join-Path $pkgAssets 'Square44x44Logo.png')
 Save-Png 150 150 (Join-Path $pkgAssets 'Square150x150Logo.png') 0.62
 Save-Png 310 150 (Join-Path $pkgAssets 'Wide310x150Logo.png') 0.62
 Save-Png 300 300 (Join-Path $root 'store/StoreIcon-300.png')
+Save-Png 1080 1080 (Join-Path $root 'store/BoxArt-1080.png')
 Write-Host "Assets written."
