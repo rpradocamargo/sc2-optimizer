@@ -9,6 +9,10 @@
   <img src="docs/screenshots/3-optimized-light.png" width="420" alt="The same screen in the light theme">
 </p>
 
+<p align="center">
+  <a href="https://apps.microsoft.com/detail/9PCBL6F3K6W6?mode=direct"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Get it from Microsoft"></a>
+</p>
+
 ## What it does
 
 Intel 12th-gen and newer CPUs mix fast **P-cores** with smaller **E-cores**. StarCraft II leans hard on one or two threads, and when Windows parks those threads on an E-core, big fights stutter.
@@ -35,7 +39,7 @@ Closing the window keeps the app watching from the tray. Right-click the tray ic
 
 ## Install
 
-- **Microsoft Store**: coming soon.
+- **Microsoft Store (recommended)**: [Get it from Microsoft](https://apps.microsoft.com/detail/9PCBL6F3K6W6?mode=direct). The Store version is signed by Microsoft, so SmartScreen doesn't warn about it, and it updates on its own.
 - **GitHub**: download `SC2Optimizer.exe` from [Releases](../../releases) and run it. No installer, no runtime to install (.NET Framework 4.8 ships with Windows 10 and 11). Check the download against the `.sha256` file next to it.
 
 > **Windows SmartScreen warning.** The GitHub download isn't code-signed yet, so the first time you run it Windows may show *"Windows protected your PC"*. Click **More info**, then **Run anyway**. This happens with any new unsigned app and only once per download. The Microsoft Store version is signed by Microsoft and doesn't show the warning.
