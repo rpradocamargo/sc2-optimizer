@@ -12,6 +12,7 @@ namespace SC2Optimizer.Core
         public static ThemeMode Mode { get; private set; }
         public static bool IsDark { get; private set; }
         private static bool _hooked;
+        public static event Action Changed;
 
         public static void Apply(ThemeMode mode)
         {
@@ -39,6 +40,8 @@ namespace SC2Optimizer.Core
             var palette = new ResourceDictionary { Source = new Uri("pack://application:,,,/SC2Optimizer;component/Themes/" + (dark ? "Dark" : "Light") + ".xaml") };
             if (dicts.Count > 0) dicts[0] = palette; else dicts.Insert(0, palette);
             foreach (Window w in app.Windows) ApplyFrame(w);
+            var h = Changed;
+            if (h != null) h();
         }
 
         public static bool SystemPrefersDark()

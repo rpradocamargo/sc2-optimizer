@@ -227,7 +227,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
                     <StackPanel Orientation="Horizontal" Background="Transparent">
-                        <TextBlock x:Name="lbl" Text="Off" FontSize="13" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" Margin="0,0,12,0" Width="22" TextAlignment="Right"/>
+                        <TextBlock x:Name="lbl" Text="{DynamicResource L.Off}" FontSize="13" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" Margin="0,0,12,0" TextAlignment="Right"/>
                         <Border x:Name="track" Width="40" Height="20" CornerRadius="10" Background="{DynamicResource ControlFillInput}"
                                 BorderBrush="{DynamicResource StrongStroke}" BorderThickness="1">
                             <Ellipse x:Name="knob" Width="12" Height="12" Fill="{DynamicResource TextDim}" HorizontalAlignment="Left" Margin="3,0,0,0">
@@ -243,7 +243,7 @@
                             <Setter TargetName="track" Property="BorderThickness" Value="2"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="lbl" Property="Text" Value="On"/>
+                            <Setter TargetName="lbl" Property="Text" Value="{DynamicResource L.On}"/>
                             <Setter TargetName="track" Property="Background" Value="{DynamicResource Accent}"/>
                             <Setter TargetName="track" Property="BorderBrush" Value="{DynamicResource Accent}"/>
                             <Setter TargetName="knob" Property="Fill" Value="{DynamicResource AccentText}"/>
@@ -256,6 +256,132 @@
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ============================================================ top bar: theme switch (track only; icons and label sit beside it) -->
+    <Style x:Key="ThemeSwitch" TargetType="CheckBox">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Border x:Name="track" Width="40" Height="20" CornerRadius="10" Background="{DynamicResource ControlFillInput}"
+                            BorderBrush="{DynamicResource StrongStroke}" BorderThickness="1">
+                        <Ellipse x:Name="knob" Width="12" Height="12" Fill="{DynamicResource TextDim}" HorizontalAlignment="Left" Margin="3,0,0,0"/>
+
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="track" Property="Background" Value="{DynamicResource ControlFillHover}"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="track" Property="BorderThickness" Value="2"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="track" Property="Background" Value="{DynamicResource Accent}"/>
+                            <Setter TargetName="track" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                            <Setter TargetName="knob" Property="Fill" Value="{DynamicResource AccentText}"/>
+                            <Setter TargetName="knob" Property="HorizontalAlignment" Value="Right"/>
+                            <Setter TargetName="knob" Property="Margin" Value="0,0,3,0"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ============================================================ top bar: language dropdown -->
+    <Style x:Key="ComboToggle" TargetType="ToggleButton">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border Background="Transparent"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="LanguageBox" TargetType="ComboBox">
+        <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="MinHeight" Value="32"/>
+        <Setter Property="MaxDropDownHeight" Value="420"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBox">
+                    <Grid>
+                        <Border x:Name="b" Background="{DynamicResource ControlFill}" BorderBrush="{DynamicResource ControlStroke}"
+                                BorderThickness="1" CornerRadius="4" Padding="10,0,10,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE774;" FontSize="14" Foreground="{DynamicResource TextDim}"/>
+                                <ContentPresenter Grid.Column="1" Margin="10,0,12,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                                  Content="{TemplateBinding SelectionBoxItem}"
+                                                  ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+                                <TextBlock Grid.Column="2" Style="{StaticResource Icon}" Text="&#xE70D;" FontSize="10" Foreground="{DynamicResource TextDim}"/>
+                            </Grid>
+                        </Border>
+                        <ToggleButton Style="{StaticResource ComboToggle}"
+                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"/>
+                        <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" VerticalOffset="4"
+                               AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                            <Border Background="{DynamicResource Flyout}" BorderBrush="{DynamicResource ControlStroke}" BorderThickness="1"
+                                    CornerRadius="6" Padding="4" MinWidth="{TemplateBinding ActualWidth}" Margin="0,0,8,8">
+                                <Border.Effect><DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.25"/></Border.Effect>
+                                <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}" VerticalScrollBarVisibility="Auto">
+                                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="b" Property="Background" Value="{DynamicResource ControlFillHover}"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ItemContainerStyle">
+            <Setter.Value>
+                <Style TargetType="ComboBoxItem">
+                    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+                    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                    <Setter Property="Cursor" Value="Hand"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ComboBoxItem">
+                                <Grid>
+                                    <Border x:Name="b" Background="Transparent" CornerRadius="4" Padding="14,7,16,7">
+                                        <ContentPresenter VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="pip" Width="3" Height="16" CornerRadius="1.5" Background="{DynamicResource Accent}"
+                                            HorizontalAlignment="Left" Visibility="Collapsed"/>
+                                </Grid>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsHighlighted" Value="True">
+                                        <Setter TargetName="b" Property="Background" Value="{DynamicResource SubtleSelected}"/>
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="b" Property="Background" Value="{DynamicResource SubtleSelected}"/>
+                                        <Setter TargetName="pip" Property="Visibility" Value="Visible"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
             </Setter.Value>
         </Setter>
     </Style>

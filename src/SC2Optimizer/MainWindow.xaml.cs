@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
@@ -33,13 +34,49 @@ namespace SC2Optimizer
             var settings = App.Current.Settings;
             EnabledSwitch.IsChecked = settings.Enabled;
             (settings.ExitWithGame ? CloseApp : KeepOpen).IsChecked = true;
-            (settings.Theme == ThemeMode.Light ? ThemeLight : settings.Theme == ThemeMode.Dark ? ThemeDark : ThemeSystem).IsChecked = true;
 
-            var cpu = App.Current.Optimizer.Cpu;
-            CpuModel.Text = cpu.Model;
-            CpuSummary.Text = cpu.Summary;
-            CpuPCores.Text = cpu.IsHybrid ? "P-cores " + cpu.PerformanceRange : "No E-cores";
+            foreach (var name in Loc.Names) LanguageBox.Items.Add(name);
+            LanguageBox.SelectedIndex = Loc.Index;
+
+            ThemeManager.Changed += SyncTheme;
             _loading = false;
+            SyncTheme();
+            SyncStartup(Startup.GetAsync());
+        }
+
+        /// <summary>Shows what Windows says about "Start with Windows" once it answers.</summary>
+        private void SyncStartup(System.Threading.Tasks.Task<Startup.Result> pending)
+        {
+            StartupSwitch.IsEnabled = false;
+            pending.ContinueWith(t => Dispatcher.BeginInvoke(new Action(() =>
+            {
+                var r = t.IsFaulted ? Startup.Result.Off : t.Result;
+                _loading = true;
+                StartupSwitch.IsChecked = r == Startup.Result.On;
+                _loading = false;
+                StartupSwitch.IsEnabled = r != Startup.Result.BlockedByPolicy;
+                if (r == Startup.Result.BlockedByUser) StartSub.SetResourceReference(TextBlock.TextProperty, "L.StartBlocked");
+                else if (r == Startup.Result.BlockedByPolicy) StartSub.SetResourceReference(TextBlock.TextProperty, "L.StartPolicy");
+                else StartSub.SetResourceReference(TextBlock.TextProperty, "L.StartSub");
+            })));
+        }
+
+        private void OnStartupChanged(object sender, RoutedEventArgs e)
+        {
+            if (_loading) return;
+            SyncStartup(Startup.SetAsync(StartupSwitch.IsChecked == true));
+        }
+
+        /// <summary>The top-bar switch mirrors the palette in use, including when it follows Windows.</summary>
+        private void SyncTheme()
+        {
+            bool dark = ThemeManager.IsDark;
+            _loading = true;
+            ThemeToggle.IsChecked = dark;
+            _loading = false;
+            ThemeLabel.Text = Loc.T(dark ? "DarkTheme" : "LightTheme");
+            MoonIcon.SetResourceReference(TextBlock.ForegroundProperty, dark ? "Accent" : "Faint");
+            SunIcon.SetResourceReference(TextBlock.ForegroundProperty, dark ? "Faint" : "Accent");
         }
 
         private static bool Motion { get { return SystemParameters.ClientAreaAnimation; } }
@@ -52,6 +89,13 @@ namespace SC2Optimizer
             var cpu = o.Cpu;
             if (o.State != OptState.Waiting) _goodGame = false;
 
+            Language = System.Windows.Markup.XmlLanguage.GetLanguage(Loc.Code);  // right CJK glyphs and date formats
+            if (LanguageBox.SelectedIndex != Loc.Index) { _loading = true; LanguageBox.SelectedIndex = Loc.Index; _loading = false; }
+            CpuModel.Text = string.IsNullOrEmpty(cpu.Model) ? Loc.T("YourCpu") : cpu.Model;
+            CpuSummary.Text = cpu.Summary;
+            CpuPCores.Text = cpu.IsHybrid ? Loc.F("PCores", cpu.PerformanceRange) : Loc.T("NoECores");
+            SyncTheme();
+
             string title, detail, meta = "", icon;
             string ring = "Accent";
             bool filled = false, breathe = false;
@@ -59,46 +103,43 @@ namespace SC2Optimizer
             switch (o.State)
             {
                 case OptState.Optimized:
-                    title = "On your performance cores";
-                    detail = string.Format("StarCraft II is running on {0} P-cores ({1} threads), clear of the E-cores. GL HF.",
-                        cpu.PerformanceCores, cpu.PerformanceLogical.Count);
-                    meta = "Since " + o.Since.ToString("t") + "  ·  PID " + o.GamePid;
+                    title = Loc.T("OptTitle");
+                    detail = Loc.F("OptDetail", cpu.PerformanceCores, cpu.PerformanceLogical.Count);
+                    meta = Loc.F("Since", o.Since.ToString("t", Culture), o.GamePid);
                     icon = ""; filled = true;
                     break;
 
                 case OptState.Waiting:
                     if (_goodGame)
                     {
-                        title = "Good game";
-                        detail = "Ready for the next one. Launch StarCraft II again and it goes straight to your P-cores.";
+                        title = Loc.T("GG");
+                        detail = Loc.T("GGDetail");
                     }
                     else
                     {
-                        title = "Ready when you are";
-                        detail = "Launch StarCraft II and it moves to your performance cores the moment it starts.";
+                        title = Loc.T("Ready");
+                        detail = Loc.T("ReadyDetail");
                     }
-                    meta = "Watching for SC2_x64.exe";
+                    meta = Loc.T("Watching");
                     icon = ""; breathe = true;
                     break;
 
                 case OptState.NothingToTune:
-                    title = "Nothing to tune here";
-                    detail = "Every core in this processor is a performance core, so Windows already gives StarCraft II the best ones. We're leaving it alone.";
+                    title = Loc.T("NoneTitle");
+                    detail = Loc.T("NoneDetail");
                     icon = ""; ring = "Calm";
                     break;
 
                 case OptState.Blocked:
-                    title = "Windows didn't let us in";
-                    detail = "StarCraft II seems to run as administrator and the optimizer doesn't. That's a permissions mismatch, not something you did. Restart as administrator and it'll pick the game up right away.";
+                    title = Loc.T("BlockedTitle");
+                    detail = Loc.T("BlockedDetail");
                     meta = o.Error;
                     icon = ""; ring = "Warn";
                     break;
 
                 default: // Paused
-                    title = "Paused";
-                    detail = o.GameRunning
-                        ? "StarCraft II is running with Windows' default scheduling. Switch the optimizer on to move it to your P-cores now."
-                        : "StarCraft II will use Windows' default scheduling. Switch the optimizer on whenever you want your P-cores back.";
+                    title = Loc.T("Paused");
+                    detail = Loc.T(o.GameRunning ? "PausedRunning" : "PausedIdle");
                     icon = ""; ring = "Faint";
                     break;
             }
@@ -135,8 +176,8 @@ namespace SC2Optimizer
             _goodGame = !leaving;
             if (leaving)
             {
-                StatusTitle.Text = "Good game";
-                StatusDetail.Text = "StarCraft II closed, so the optimizer is stepping out too. See you next match.";
+                StatusTitle.Text = Loc.T("GG");
+                StatusDetail.Text = Loc.T("GGLeaving");
                 StatusMeta.Visibility = Visibility.Collapsed;
                 OrbIcon.Text = "";
                 OrbRing.BeginAnimation(OpacityProperty, null);
@@ -216,14 +257,40 @@ namespace SC2Optimizer
             App.Current.Settings.Save();
         }
 
-        private void OnThemeChanged(object sender, RoutedEventArgs e)
+        private void OnThemeToggled(object sender, RoutedEventArgs e)
         {
             if (_loading) return;
-            var mode = ThemeLight.IsChecked == true ? ThemeMode.Light : ThemeDark.IsChecked == true ? ThemeMode.Dark : ThemeMode.System;
+            SetTheme(ThemeToggle.IsChecked == true ? ThemeMode.Dark : ThemeMode.Light);
+        }
+
+        private void OnThemeIconDark(object sender, System.Windows.Input.MouseButtonEventArgs e) { SetTheme(ThemeMode.Dark); }
+        private void OnThemeIconLight(object sender, System.Windows.Input.MouseButtonEventArgs e) { SetTheme(ThemeMode.Light); }
+
+        private void SetTheme(ThemeMode mode)
+        {
             App.Current.Settings.Theme = mode;
             App.Current.Settings.Save();
             ThemeManager.Apply(mode);
-            Render();
+        }
+
+        private void OnLanguageChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            if (_loading || LanguageBox.SelectedIndex < 0) return;
+            string code = Loc.Codes[LanguageBox.SelectedIndex];
+            if (code == Loc.Code) return;
+            App.Current.Settings.Language = code;
+            App.Current.Settings.Save();
+            Loc.Apply(code);
+            FadeText();
+        }
+
+        private static System.Globalization.CultureInfo Culture
+        {
+            get
+            {
+                try { return System.Globalization.CultureInfo.GetCultureInfo(Loc.Code); }
+                catch { return System.Globalization.CultureInfo.CurrentCulture; }
+            }
         }
 
         private void OnRetry(object sender, RoutedEventArgs e) { App.Current.Optimizer.Retry(); }
@@ -272,7 +339,7 @@ namespace SC2Optimizer
             {
                 s.TrayHintShown = true;
                 s.Save();
-                App.Current.Tray.Notify("Still on watch", "SC2 Optimizer keeps looking after StarCraft II from here. Right-click the icon to quit.");
+                App.Current.Tray.Notify(Loc.T("HintTitle"), Loc.T("HintText"));
             }
         }
     }

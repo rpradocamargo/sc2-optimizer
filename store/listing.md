@@ -1,4 +1,6 @@
-﻿# Microsoft Store listing (paste into Partner Center)
+# Microsoft Store listing (paste into Partner Center)
+
+English master copy. Every language the package declares needs its own listing: the translated text is in `store/listings.py`, the screenshots in `store/screenshots/<language>/`.
 
 **Name:** SC2 Optimizer
 **Category:** Utilities & tools (subcategory: none)
@@ -16,8 +18,9 @@ Intel 12th-gen and newer processors mix fast performance cores (P-cores) with sm
 SC2 Optimizer waits for StarCraft II to start and keeps it on your P-cores. It reads your processor's real core layout from Windows, so it works on any hybrid Intel CPU without setup.
 
 - One switch: on, and every match starts on the P-cores. Off, and the game gets its original setting back immediately.
+- Optionally starts with Windows, quietly in the tray, so it's ready before you launch the game.
 - Choose whether the app stays ready in the tray after the game closes, or closes with it.
-- Light, dark, or follow Windows.
+- In 10 languages, following your Windows language. Light and dark themes.
 - No injection, no overlay, nothing touches the game's files or memory. It changes the same setting as Task Manager's "Set affinity".
 - No network access, no telemetry, no accounts. Free and open source (MIT).
 
@@ -29,18 +32,21 @@ StarCraft is a trademark of Blizzard Entertainment, Inc. This app is not affilia
 Moves StarCraft II to the P-cores automatically
 Detects your CPU's P-cores and E-cores from Windows
 Fully reversible with one switch
-Optionally closes itself when the game closes
-Light and dark themes
+Optional start with Windows, quietly in the tray
+10 languages, light and dark themes
 No network access, no telemetry
 
 ## Search terms
 StarCraft II, SC2, P-cores, CPU affinity, gaming performance, hybrid CPU, E-cores
 
 ## Screenshots
-store/screenshots/*.png (1920x1080)
+store/screenshots/<language>/*.png (1920x1080)
 
 ## Store logo
 store/StoreIcon-300.png
+
+## What's new in this version
+Now in 10 languages, with a language and theme switch at the top. New: Start with Windows, quietly in the tray.
 
 ## Restricted capability justification (runFullTrust)
 SC2 Optimizer is a desktop (WPF) app. It needs full trust to find the StarCraft II process and set its processor affinity with the standard Windows process API, the same setting Task Manager's "Set affinity" changes.

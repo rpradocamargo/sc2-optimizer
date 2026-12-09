@@ -1,11 +1,12 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <!-- MSIX manifest for the Microsoft Store build. build-msix.ps1 fills in the $TOKENS$.
      Identity Name / Publisher / PublisherDisplayName must match Partner Center (your app > Product identity). -->
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  IgnorableNamespaces="uap rescap">
+  IgnorableNamespaces="uap uap5 rescap">
 
   <Identity Name="$IDENTITY_NAME$" Publisher="$PUBLISHER$" Version="$VERSION$" ProcessorArchitecture="neutral" />
 
@@ -21,6 +22,15 @@
 
   <Resources>
     <Resource Language="en-us" />
+    <Resource Language="es" />
+    <Resource Language="pt-br" />
+    <Resource Language="de" />
+    <Resource Language="fr" />
+    <Resource Language="it" />
+    <Resource Language="ru" />
+    <Resource Language="ja" />
+    <Resource Language="ko" />
+    <Resource Language="zh-hans" />
   </Resources>
 
   <Applications>
@@ -33,6 +43,12 @@
         Square44x44Logo="Assets\Square44x44Logo.png">
         <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
       </uap:VisualElements>
+      <Extensions>
+        <!-- "Start with Windows": off until the user turns it on in the app (Core/Startup.cs). -->
+        <uap5:Extension Category="windows.startupTask" Executable="SC2Optimizer.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap5:StartupTask TaskId="SC2OptimizerStartup" Enabled="false" DisplayName="SC2 Optimizer" />
+        </uap5:Extension>
+      </Extensions>
     </Application>
   </Applications>
 

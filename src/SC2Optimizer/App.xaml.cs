@@ -61,20 +61,28 @@ namespace SC2Optimizer
             Settings = Settings.Load();
             ThemeManager.Apply(Settings.Theme);
 
+            // Language: the one picked in the app, otherwise Windows' display language.
+            // --lang <code> overrides it for screenshot runs.
+            int langArg = Array.FindIndex(e.Args, a => a.Equals("--lang", StringComparison.OrdinalIgnoreCase));
+            string lang = langArg >= 0 && langArg + 1 < e.Args.Length ? e.Args[langArg + 1]
+                : string.IsNullOrEmpty(Settings.Language) ? Loc.SystemCode() : Settings.Language;
+            Loc.Apply(lang);
+
             Optimizer = new Optimizer(CpuTopology.Detect(), Settings.Enabled);
             Optimizer.GameClosed += OnGameClosed;
 
             Ui = new MainWindow();
             Tray = new Tray();
             Optimizer.Changed += () => { Ui.Render(); Tray.Render(); };
+            Loc.Changed += () => { Ui.Render(); Tray.Render(); };
             Optimizer.Start();
             Ui.Render();
             Tray.Render();
 
-            if (!e.Args.Any(a => a.Equals("--tray", StringComparison.OrdinalIgnoreCase)))
+            if (!Core.Startup.LaunchedAtSignIn(e.Args))  // at sign-in it stays in the tray
                 ShowMain();
 
-            // --shot <file.png> [light|dark]: render the window to a PNG and exit (README / Store screenshots).
+            // --shot <file.png> [light|dark] [--lang <code>]: render the window to a PNG and exit (README / Store screenshots).
             if (shot >= 0 && shot + 1 < e.Args.Length)
             {
                 string file = e.Args[shot + 1];
@@ -112,7 +120,7 @@ namespace SC2Optimizer
             if (!Settings.ExitWithGame) { Ui.ShowGoodGame(false); return; }
             // A short goodbye, then step out of the way.
             Ui.ShowGoodGame(true);
-            Tray.Notify("Good game", "StarCraft II closed, so SC2 Optimizer closed too. See you next match.");
+            Tray.Notify(Loc.T("GG"), Loc.T("GGNotify"));
             var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2.4) };
             t.Tick += (s, a) => { t.Stop(); Quit(); };
             t.Start();

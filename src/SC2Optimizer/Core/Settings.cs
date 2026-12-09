@@ -6,13 +6,15 @@ namespace SC2Optimizer.Core
 {
     public enum ThemeMode { System, Light, Dark }
 
-    /// <summary>Three settings, kept in %APPDATA%\SC2Optimizer\settings.ini.</summary>
+    /// <summary>A handful of settings, kept in %APPDATA%\SC2Optimizer\settings.ini.</summary>
     public sealed class Settings
     {
         public bool Enabled = true;
         public bool ExitWithGame = false;
         public ThemeMode Theme = ThemeMode.System;
         public bool TrayHintShown = false;
+        /// <summary>Language code, or empty to follow Windows.</summary>
+        public string Language = "";
 
         private static string Dir { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SC2Optimizer"); } }
         private static string FilePath { get { return Path.Combine(Dir, "settings.ini"); } }
@@ -33,6 +35,7 @@ namespace SC2Optimizer.Core
                 if (map.TryGetValue("enabled", out v)) s.Enabled = v != "0" && !v.Equals("false", StringComparison.OrdinalIgnoreCase);
                 if (map.TryGetValue("exit_with_game", out v)) s.ExitWithGame = v == "1" || v.Equals("true", StringComparison.OrdinalIgnoreCase);
                 if (map.TryGetValue("tray_hint_shown", out v)) s.TrayHintShown = v == "1";
+                if (map.TryGetValue("language", out v)) s.Language = v;
                 ThemeMode t;
                 if (map.TryGetValue("theme", out v) && Enum.TryParse(v, true, out t)) s.Theme = t;
             }
@@ -51,6 +54,7 @@ namespace SC2Optimizer.Core
                     "exit_with_game=" + (ExitWithGame ? "1" : "0"),
                     "theme=" + Theme.ToString().ToLowerInvariant(),
                     "tray_hint_shown=" + (TrayHintShown ? "1" : "0"),
+                    "language=" + (Language ?? ""),
                 });
             }
             catch { }

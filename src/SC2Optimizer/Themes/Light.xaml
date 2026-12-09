@@ -4,6 +4,7 @@
     <!-- Fluent (Windows 11) light palette. Accent = StarCraft blue, darkened for contrast. -->
     <SolidColorBrush x:Key="Bg" Color="#F3F3F3"/>
     <SolidColorBrush x:Key="Card" Color="#B3FFFFFF"/>
+    <SolidColorBrush x:Key="Flyout" Color="#F9F9F9"/>
     <SolidColorBrush x:Key="CardStroke" Color="#14000000"/>
     <SolidColorBrush x:Key="Divider" Color="#0F000000"/>
 

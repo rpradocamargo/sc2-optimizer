@@ -38,8 +38,8 @@ namespace SC2Optimizer.Core
             get
             {
                 if (IsHybrid)
-                    return string.Format("{0} P-cores · {1} E-cores · {2} threads", PerformanceCores, EfficiencyCores, LogicalProcessors);
-                return string.Format("{0} cores · {1} threads", PerformanceCores, LogicalProcessors);
+                    return Loc.F("CpuHybrid", PerformanceCores, EfficiencyCores, LogicalProcessors);
+                return Loc.F("CpuPlain", PerformanceCores, LogicalProcessors);
             }
         }
 
@@ -97,7 +97,7 @@ namespace SC2Optimizer.Core
                 }
             }
             catch { }
-            return "Your processor";
+            return "";  // the window shows "Your processor" in the current language
         }
 
         // ------------------------------------------------------------------ native

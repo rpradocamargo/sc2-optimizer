@@ -9,25 +9,25 @@ namespace SC2Optimizer.Core
     public sealed class Tray : IDisposable
     {
         private readonly Forms.NotifyIcon _icon;
-        private readonly Forms.ToolStripMenuItem _toggle;
+        private readonly Forms.ToolStripMenuItem _toggle, _open, _donate, _quit;
 
         public Tray()
         {
             var menu = new Forms.ContextMenuStrip { ShowImageMargin = false };
-            var open = new Forms.ToolStripMenuItem("Open SC2 Optimizer");
-            open.Font = new Font(open.Font, System.Drawing.FontStyle.Bold);
-            open.Click += delegate { App.Current.ShowMain(); };
-            _toggle = new Forms.ToolStripMenuItem("Optimizer on") { CheckOnClick = false };
+            _open = new Forms.ToolStripMenuItem();
+            _open.Font = new Font(_open.Font, System.Drawing.FontStyle.Bold);
+            _open.Click += delegate { App.Current.ShowMain(); };
+            _toggle = new Forms.ToolStripMenuItem { CheckOnClick = false };
             _toggle.Click += delegate { App.Current.SetEnabled(!App.Current.Settings.Enabled); };
-            var donate = new Forms.ToolStripMenuItem("Donate…");
-            donate.Click += delegate { MainWindow.OpenUrl(App.DonateUrl); };
-            var quit = new Forms.ToolStripMenuItem("Quit");
-            quit.Click += delegate { App.Current.Quit(); };
-            menu.Items.Add(open);
+            _donate = new Forms.ToolStripMenuItem();
+            _donate.Click += delegate { MainWindow.OpenUrl(App.DonateUrl); };
+            _quit = new Forms.ToolStripMenuItem();
+            _quit.Click += delegate { App.Current.Quit(); };
+            menu.Items.Add(_open);
             menu.Items.Add(_toggle);
             menu.Items.Add(new Forms.ToolStripSeparator());
-            menu.Items.Add(donate);
-            menu.Items.Add(quit);
+            menu.Items.Add(_donate);
+            menu.Items.Add(_quit);
 
             _icon = new Forms.NotifyIcon { ContextMenuStrip = menu, Visible = true, Text = "SC2 Optimizer" };
             try
@@ -42,17 +42,21 @@ namespace SC2Optimizer.Core
         public void Render()
         {
             var o = App.Current.Optimizer;
-            _toggle.Text = App.Current.Settings.Enabled ? "Turn optimizer off" : "Turn optimizer on";
+            _open.Text = Loc.T("TrayOpen");
+            _donate.Text = Loc.T("TrayDonate");
+            _quit.Text = Loc.T("TrayQuit");
+            _toggle.Text = Loc.T(App.Current.Settings.Enabled ? "TrayOff" : "TrayOn");
             string status;
             switch (o.State)
             {
-                case OptState.Optimized: status = "StarCraft II on P-cores"; break;
-                case OptState.Waiting: status = "Waiting for StarCraft II"; break;
-                case OptState.Paused: status = "Paused"; break;
-                case OptState.NothingToTune: status = "Nothing to tune on this CPU"; break;
-                default: status = "Needs administrator"; break;
+                case OptState.Optimized: status = Loc.T("TrayOptimized"); break;
+                case OptState.Waiting: status = Loc.T("TrayWaiting"); break;
+                case OptState.Paused: status = Loc.T("Paused"); break;
+                case OptState.NothingToTune: status = Loc.T("TrayNothing"); break;
+                default: status = Loc.T("TrayAdmin"); break;
             }
-            _icon.Text = "SC2 Optimizer · " + status;
+            string tip = "SC2 Optimizer · " + status;
+            _icon.Text = tip.Length > 63 ? tip.Substring(0, 63) : tip;  // Windows limit for tray tooltips
         }
 
         public void Notify(string title, string text)
