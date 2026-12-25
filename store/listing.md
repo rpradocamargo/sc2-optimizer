@@ -46,7 +46,7 @@ store/screenshots/<language>/*.png (1920x1080)
 store/StoreIcon-300.png
 
 ## What's new in this version
-Now in 10 languages, with a language and theme switch at the top. New: Start with Windows, quietly in the tray.
+A simpler window: the status and its switch side by side, fewer words, and details in tooltips. Closing the app with the game is now a single switch.
 
 ## Restricted capability justification (runFullTrust)
 SC2 Optimizer is a desktop (WPF) app. It needs full trust to find the StarCraft II process and set its processor affinity with the standard Windows process API, the same setting Task Manager's "Set affinity" changes.

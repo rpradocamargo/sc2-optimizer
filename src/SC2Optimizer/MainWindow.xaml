@@ -6,8 +6,8 @@
         FontFamily="{StaticResource UiFont}" Foreground="{DynamicResource Text}" FontSize="14"
         Icon="/SC2Optimizer;component/Assets/app.ico" UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal">
     <!--
-        One screen. The top bar holds what you set once and forget (language, theme, donate);
-        the hero tells you how the game is doing right now; the card below holds the few choices that matter.
+        One screen: language, theme and donate on top, then what the game is doing with the switch that
+        controls it, then two choices. Secondary facts live in tooltips.
         Every visible word is {DynamicResource L.*}, swapped by Core/Loc.cs when the language changes.
     -->
     <WindowChrome.WindowChrome>
@@ -25,10 +25,14 @@
         <Grid Grid.Row="0">
             <StackPanel Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center">
                 <Image Source="/SC2Optimizer;component/Assets/logo.png" Width="18" Height="18" RenderOptions.BitmapScalingMode="HighQuality"/>
-                <TextBlock Text="SC2 Optimizer" FontSize="12" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                <TextBlock x:Name="VersionText" Text="v2.1.0" FontSize="12" Foreground="{DynamicResource Faint}" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                <TextBlock x:Name="AppName" Text="SC2 Optimizer" FontSize="12" Margin="10,0,0,0" VerticalAlignment="Center"
+                           WindowChrome.IsHitTestVisibleInChrome="True"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <Button Style="{StaticResource TitleBarButton}" ToolTip="{DynamicResource L.GitHubTip}" AutomationProperties.Name="GitHub"
+                        WindowChrome.IsHitTestVisibleInChrome="True" Click="OnGitHub" Height="40">
+                    <Path Width="16" Height="16" Stretch="Uniform" Fill="{DynamicResource Text}" Data="{StaticResource GitHubMark}"/>
+                </Button>
                 <Button Style="{StaticResource TitleBarButton}" Content="&#xE921;" ToolTip="{DynamicResource L.Minimize}"
                         WindowChrome.IsHitTestVisibleInChrome="True" Click="OnMinimize" Height="40"/>
                 <Button Style="{StaticResource CloseButton}" Content="&#xE8BB;" ToolTip="{DynamicResource L.CloseTip}"
@@ -36,7 +40,7 @@
             </StackPanel>
         </Grid>
 
-        <!-- ======================================================= top bar: language · theme · donate -->
+        <!-- ======================================================= top bar: language, theme, donate -->
         <Grid Grid.Row="1" Margin="16,0,16,8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
@@ -57,7 +61,11 @@
                           Checked="OnThemeToggled" Unchecked="OnThemeToggled" AutomationProperties.Name="{DynamicResource L.ThemeTip}"/>
                 <TextBlock x:Name="SunIcon" Style="{StaticResource Icon}" Text="&#xE706;" FontSize="15" Margin="8,0,0,0"
                            MouseLeftButtonUp="OnThemeIconLight" Cursor="Hand"/>
-                <TextBlock x:Name="ThemeLabel" FontSize="13" Foreground="{DynamicResource TextDim}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                <!-- both labels share one cell, so the switch stays put when the theme changes -->
+                <Grid Margin="10,0,0,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="DarkLabel" Text="{DynamicResource L.DarkTheme}" FontSize="13" Foreground="{DynamicResource TextDim}"/>
+                    <TextBlock x:Name="LightLabel" Text="{DynamicResource L.LightTheme}" FontSize="13" Foreground="{DynamicResource TextDim}"/>
+                </Grid>
             </StackPanel>
 
             <Button Grid.Column="3" Style="{StaticResource BaseButton}" VerticalAlignment="Center" Click="OnDonate"
@@ -69,128 +77,49 @@
             </Button>
         </Grid>
 
-        <StackPanel Grid.Row="2" Margin="16,4,16,16">
+        <StackPanel Grid.Row="2" Margin="16,8,16,16">
 
-            <!-- ======================================================= hero: how the game is doing -->
-            <Border Style="{StaticResource CardBorder}" Padding="0">
-                <StackPanel>
-                    <Grid Margin="20,20,20,18">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
+            <!-- ======================================================= what the game is doing, and the switch for it -->
+            <Border Style="{StaticResource CardBorder}" Padding="20">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
-                        <!-- status orb -->
-                        <Grid Width="76" Height="76" VerticalAlignment="Top" RenderTransformOrigin="0.5,0.5">
-                            <Grid.RenderTransform><ScaleTransform x:Name="OrbScale" ScaleX="1" ScaleY="1"/></Grid.RenderTransform>
-                            <Ellipse x:Name="OrbGlow" Width="140" Height="140" Margin="-32" Fill="{DynamicResource HeroGlow}" Opacity="0" IsHitTestVisible="False"/>
-                            <Ellipse x:Name="OrbFill" Fill="{DynamicResource AccentSoft}"/>
-                            <Ellipse x:Name="OrbRing" Stroke="{DynamicResource Accent}" StrokeThickness="3"/>
-                            <TextBlock x:Name="OrbIcon" Style="{StaticResource Icon}" FontSize="28" Text="&#xE890;"
-                                       HorizontalAlignment="Center" Foreground="{DynamicResource Accent}"/>
-                        </Grid>
-
-                        <StackPanel Grid.Column="1" Margin="20,2,0,0" VerticalAlignment="Center">
-                            <StackPanel.RenderTransform><TranslateTransform x:Name="TextShift"/></StackPanel.RenderTransform>
-                            <TextBlock x:Name="StatusTitle" Style="{StaticResource H2}"/>
-                            <TextBlock x:Name="StatusDetail" Style="{StaticResource Body}" Margin="0,4,0,0"/>
-                            <TextBlock x:Name="StatusMeta" Style="{StaticResource Caption}" Margin="0,8,0,0" Foreground="{DynamicResource Faint}"/>
-                            <WrapPanel x:Name="BlockedActions" Orientation="Horizontal" Margin="0,12,0,0" Visibility="Collapsed">
-                                <Button Style="{StaticResource BaseButton}" Click="OnRestartAdmin" Margin="0,0,8,8">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE7EF;" FontSize="13" Margin="0,0,8,0"/>
-                                        <TextBlock Text="{DynamicResource L.RestartAdmin}"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button Style="{StaticResource BaseButton}" Content="{DynamicResource L.TryAgain}" Margin="0,0,0,8" Click="OnRetry"/>
-                            </WrapPanel>
-                        </StackPanel>
+                    <Grid x:Name="Orb" Width="76" Height="76" Background="Transparent" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform><ScaleTransform x:Name="OrbScale" ScaleX="1" ScaleY="1"/></Grid.RenderTransform>
+                        <Ellipse x:Name="OrbFill" Fill="{DynamicResource AccentSoft}"/>
+                        <Ellipse x:Name="OrbRing" Stroke="{DynamicResource Accent}" StrokeThickness="3"/>
+                        <TextBlock x:Name="OrbIcon" Style="{StaticResource Icon}" FontSize="28"
+                                   HorizontalAlignment="Center" Foreground="{DynamicResource Accent}"/>
                     </Grid>
 
-                    <!-- the CPU, as Windows reports it -->
-                    <Border BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0" Padding="20,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock x:Name="CpuModel" FontSize="13" TextTrimming="CharacterEllipsis"/>
-                                <TextBlock x:Name="CpuSummary" Style="{StaticResource Caption}" Text="-"/>
-                            </StackPanel>
-                            <Border Grid.Column="1" Style="{StaticResource Pill}" VerticalAlignment="Center" Margin="12,0,0,0"
-                                    ToolTip="{DynamicResource L.PCoresTip}">
-                                <TextBlock x:Name="CpuPCores" FontSize="12" Foreground="{DynamicResource TextDim}"/>
-                            </Border>
-                        </Grid>
-                    </Border>
-                </StackPanel>
-            </Border>
-
-            <!-- ======================================================= the choices -->
-            <Border Style="{StaticResource CardBorder}" Padding="0" Margin="0,12,0,0">
-                <StackPanel>
-                    <Border Style="{StaticResource RowFirst}">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-                                <TextBlock Style="{StaticResource BodyStrong}" Text="{DynamicResource L.Optimizer}" TextWrapping="Wrap"/>
-                                <TextBlock Style="{StaticResource Caption}" Text="{DynamicResource L.OptimizerSub}"/>
-                            </StackPanel>
-                            <CheckBox x:Name="EnabledSwitch" Grid.Column="1" Style="{StaticResource Switch}" VerticalAlignment="Center"
-                                      Checked="OnEnabledChanged" Unchecked="OnEnabledChanged" AutomationProperties.Name="{DynamicResource L.Optimizer}"/>
-                        </Grid>
-                    </Border>
-
-                    <Border Style="{StaticResource Row}">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-                                <TextBlock Style="{StaticResource BodyStrong}" Text="{DynamicResource L.AfterTitle}" TextWrapping="Wrap"/>
-                                <TextBlock Style="{StaticResource Caption}" Text="{DynamicResource L.AfterSub}"/>
-                            </StackPanel>
-                            <Border Grid.Column="1" Style="{StaticResource SegmentHost}">
-                                <StackPanel Orientation="Horizontal">
-                                    <RadioButton x:Name="KeepOpen" GroupName="after" Style="{StaticResource Segment}" Content="{DynamicResource L.KeepOpen}" Checked="OnAfterChanged"/>
-                                    <RadioButton x:Name="CloseApp" GroupName="after" Style="{StaticResource Segment}" Content="{DynamicResource L.CloseApp}" Checked="OnAfterChanged"/>
-                                </StackPanel>
-                            </Border>
-                        </Grid>
-                    </Border>
-                    <Border Style="{StaticResource Row}">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-                                <TextBlock Style="{StaticResource BodyStrong}" Text="{DynamicResource L.StartTitle}" TextWrapping="Wrap"/>
-                                <TextBlock x:Name="StartSub" Style="{StaticResource Caption}" Text="{DynamicResource L.StartSub}"/>
-                            </StackPanel>
-                            <CheckBox x:Name="StartupSwitch" Grid.Column="1" Style="{StaticResource Switch}" VerticalAlignment="Center"
-                                      Checked="OnStartupChanged" Unchecked="OnStartupChanged" AutomationProperties.Name="{DynamicResource L.StartTitle}"/>
-                        </Grid>
-                    </Border>
-                </StackPanel>
-            </Border>
-
-            <!-- ======================================================= footer -->
-            <Grid Margin="4,12,4,0">
-                <TextBlock Style="{StaticResource Caption}" Foreground="{DynamicResource Faint}" VerticalAlignment="Center"
-                           Text="{DynamicResource L.FreeOss}"/>
-                <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Right" Click="OnGitHub" ToolTip="{DynamicResource L.GitHubTip}">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="GitHub"/>
-                        <TextBlock Style="{StaticResource Icon}" FontSize="10" Text="&#xE8A7;" Margin="6,1,0,0"/>
+                    <StackPanel Grid.Column="1" Margin="20,0,16,0" VerticalAlignment="Center">
+                        <StackPanel.RenderTransform><TranslateTransform x:Name="TextShift"/></StackPanel.RenderTransform>
+                        <TextBlock x:Name="StatusTitle" Style="{StaticResource H2}"/>
+                        <TextBlock x:Name="StatusDetail" Style="{StaticResource Body}" Margin="0,4,0,0"/>
+                        <Button x:Name="RestartButton" Style="{StaticResource PrimaryButton}" Content="{DynamicResource L.RestartAdmin}" HorizontalAlignment="Left"
+                                Margin="0,12,0,0" Visibility="Collapsed" Click="OnRestartAdmin"/>
                     </StackPanel>
-                </Button>
-            </Grid>
+
+                    <CheckBox x:Name="EnabledSwitch" Grid.Column="2" Style="{StaticResource Switch}" VerticalAlignment="Center"
+                              Checked="OnEnabledChanged" Unchecked="OnEnabledChanged" ToolTip="{DynamicResource L.Keep}"
+                              AutomationProperties.Name="{DynamicResource L.Keep}"/>
+                </Grid>
+            </Border>
+
+            <!-- ======================================================= the choices: the whole row is the switch -->
+            <Border Style="{StaticResource CardBorder}" Padding="0,4" Margin="0,12,0,0">
+                <StackPanel>
+                    <CheckBox x:Name="StartupSwitch" Style="{StaticResource Switch}" Padding="20,12" Content="{DynamicResource L.StartTitle}"
+                              Checked="OnStartupChanged" Unchecked="OnStartupChanged" ToolTip="{DynamicResource L.StartSub}"/>
+                    <TextBlock x:Name="StartNote" Style="{StaticResource Caption}" Margin="20,-6,76,10" Visibility="Collapsed"/>
+                    <CheckBox x:Name="ExitSwitch" Style="{StaticResource Switch}" Padding="20,12" Content="{DynamicResource L.ExitTitle}"
+                              Checked="OnExitChanged" Unchecked="OnExitChanged"/>
+                </StackPanel>
+            </Border>
         </StackPanel>
     </Grid>
 </Window>

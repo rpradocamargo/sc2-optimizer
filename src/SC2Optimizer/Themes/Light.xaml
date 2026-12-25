@@ -5,8 +5,6 @@
     <SolidColorBrush x:Key="Bg" Color="#F3F3F3"/>
     <SolidColorBrush x:Key="Card" Color="#B3FFFFFF"/>
     <SolidColorBrush x:Key="Flyout" Color="#F9F9F9"/>
-    <SolidColorBrush x:Key="CardStroke" Color="#14000000"/>
-    <SolidColorBrush x:Key="Divider" Color="#0F000000"/>
 
     <SolidColorBrush x:Key="ControlFill" Color="#B3FFFFFF"/>
     <SolidColorBrush x:Key="ControlFillHover" Color="#80F9F9F9"/>
@@ -16,7 +14,6 @@
     <SolidColorBrush x:Key="StrongStroke" Color="#9E000000"/>
     <SolidColorBrush x:Key="SubtleHover" Color="#06000000"/>
     <SolidColorBrush x:Key="SubtleSelected" Color="#0A000000"/>
-    <SolidColorBrush x:Key="Track" Color="#14000000"/>
 
     <SolidColorBrush x:Key="Text" Color="#E4000000"/>
     <SolidColorBrush x:Key="TextDim" Color="#B0000000"/>
@@ -32,12 +29,7 @@
 
     <SolidColorBrush x:Key="Calm" Color="#8A000000"/>
     <SolidColorBrush x:Key="Warn" Color="#9D5D00"/>
-    <SolidColorBrush x:Key="Danger" Color="#C42B1C"/>
     <SolidColorBrush x:Key="CloseHover" Color="#C42B1C"/>
 
-    <RadialGradientBrush x:Key="HeroGlow">
-        <GradientStop Color="#1F005FB8" Offset="0"/>
-        <GradientStop Color="#00005FB8" Offset="1"/>
-    </RadialGradientBrush>
     <sys:Boolean x:Key="IsDarkTheme">False</sys:Boolean>
 </ResourceDictionary>

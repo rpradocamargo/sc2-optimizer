@@ -34,8 +34,8 @@ Su una CPU senza core E (la maggior parte degli AMD Ryzen, Intel più vecchi) no
 | Opzione | Cosa fa |
 |---|---|
 | **Ottimizzatore** attivato / disattivato | Attivato: StarCraft II passa ai core P appena parte. Disattivato: il gioco riprende subito la sua affinità originale. |
-| **Alla chiusura del gioco** | *Resta aperto*: rimane nell'area di notifica, pronto per la prossima partita. *Chiudi app*: si chiude insieme a StarCraft II. |
 | **Avvia con Windows** | Si apre in silenzio nell'area di notifica all'accesso, così è pronto prima che avvii il gioco. Disattivato di default. |
+| **Chiudi quando si chiude StarCraft II** | Attivato: l'app si chiude insieme al gioco. Disattivato: resta nell'area di notifica, pronta per la prossima partita. Disattivato di default. |
 | **Lingua** (barra in alto) | English, Español, Português (Brasil), Deutsch, Français, Italiano, Русский, 日本語, 한국어 e 简体中文. Segue la lingua di Windows finché non ne scegli una. |
 | **Tema** (barra in alto) | Luna per scuro, sole per chiaro. Finché non lo tocchi, segue Windows. |
 | **Dona** (barra in alto) | Apre PayPal, se vuoi sostenere il progetto. |

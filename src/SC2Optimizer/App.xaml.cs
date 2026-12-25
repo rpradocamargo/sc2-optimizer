@@ -117,10 +117,10 @@ namespace SC2Optimizer
 
         private void OnGameClosed()
         {
-            if (!Settings.ExitWithGame) { Ui.ShowGoodGame(false); return; }
-            // A short goodbye, then step out of the way.
-            Ui.ShowGoodGame(true);
-            Tray.Notify(Loc.T("GG"), Loc.T("GGNotify"));
+            if (!Settings.ExitWithGame) return;
+            // Leave the icon up long enough for Windows to show the notification.
+            Ui.Hide();
+            Tray.Notify(Loc.T("ExitNotify"), "SC2 Optimizer");
             var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2.4) };
             t.Tick += (s, a) => { t.Stop(); Quit(); };
             t.Start();

@@ -14,7 +14,6 @@ namespace SC2Optimizer.Core
     public sealed class CpuTopology
     {
         public string Model { get; private set; }
-        public int LogicalProcessors { get; private set; }
         public int PerformanceCores { get; private set; }
         public int EfficiencyCores { get; private set; }
         public List<int> PerformanceLogical { get; private set; }
@@ -33,21 +32,9 @@ namespace SC2Optimizer.Core
             }
         }
 
-        public string Summary
-        {
-            get
-            {
-                if (IsHybrid)
-                    return Loc.F("CpuHybrid", PerformanceCores, EfficiencyCores, LogicalProcessors);
-                return Loc.F("CpuPlain", PerformanceCores, LogicalProcessors);
-            }
-        }
-
-        public string PerformanceRange { get { return Ranges(PerformanceLogical); } }
-
         public static CpuTopology Detect()
         {
-            var t = new CpuTopology { Model = ReadModel(), PerformanceLogical = new List<int>(), LogicalProcessors = Environment.ProcessorCount };
+            var t = new CpuTopology { Model = ReadModel(), PerformanceLogical = new List<int>() };
             try
             {
                 var sets = ReadCpuSets().Where(s => s.Group == 0).ToList();
@@ -58,7 +45,6 @@ namespace SC2Optimizer.Core
                 var p = sets.Where(s => s.EfficiencyClass == top).ToList();
                 var e = sets.Where(s => s.EfficiencyClass != top).ToList();
 
-                t.LogicalProcessors = sets.Count;
                 t.PerformanceCores = p.Select(s => s.CoreIndex).Distinct().Count();
                 t.EfficiencyCores = top == bottom ? 0 : e.Select(s => s.CoreIndex).Distinct().Count();
                 t.PerformanceLogical = (top == bottom ? sets : p).Select(s => (int)s.LogicalIndex).OrderBy(i => i).ToList();
@@ -68,20 +54,6 @@ namespace SC2Optimizer.Core
                 t.PerformanceCores = Environment.ProcessorCount;
             }
             return t;
-        }
-
-        private static string Ranges(List<int> ids)
-        {
-            if (ids.Count == 0) return "-";
-            var parts = new List<string>();
-            int start = ids[0], prev = ids[0];
-            for (int i = 1; i <= ids.Count; i++)
-            {
-                if (i < ids.Count && ids[i] == prev + 1) { prev = ids[i]; continue; }
-                parts.Add(start == prev ? start.ToString() : start + "-" + prev);
-                if (i < ids.Count) { start = prev = ids[i]; }
-            }
-            return string.Join(", ", parts);
         }
 
         private static string ReadModel()
@@ -97,7 +69,7 @@ namespace SC2Optimizer.Core
                 }
             }
             catch { }
-            return "";  // the window shows "Your processor" in the current language
+            return "";
         }
 
         // ------------------------------------------------------------------ native

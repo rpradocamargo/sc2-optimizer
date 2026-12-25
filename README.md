@@ -34,8 +34,8 @@ On a CPU without E-cores (most AMD Ryzen, older Intel) there is nothing to move,
 | Choice | What it does |
 |---|---|
 | **Optimizer** on / off | On: StarCraft II goes to the P-cores the moment it starts. Off: the game gets its original affinity back right away. |
-| **When the game closes** | *Keep open*: stay in the tray, ready for the next match. *Close app*: say goodbye and exit when StarCraft II does. |
 | **Start with Windows** | Opens quietly in the tray when you sign in, so it's ready before you launch the game. Off by default. |
+| **Close when StarCraft II closes** | On: the app exits when the game does. Off: it stays in the tray, ready for the next match. Off by default. |
 | **Language** (top bar) | English, Español, Português (Brasil), Deutsch, Français, Italiano, Русский, 日本語, 한국어 and 简体中文. Follows your Windows language until you pick one. |
 | **Theme switch** (top bar) | Moon for dark, sun for light. Until you touch it, it follows Windows. |
 | **Donate** (top bar) | Opens PayPal, if you'd like to support the project. |

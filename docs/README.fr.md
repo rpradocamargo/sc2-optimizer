@@ -34,8 +34,8 @@ Sur un processeur sans cœurs E (la plupart des AMD Ryzen, les Intel plus ancien
 | Option | Ce qu'elle fait |
 |---|---|
 | **Optimiseur** activé / désactivé | Activé : StarCraft II passe sur les cœurs P dès son lancement. Désactivé : le jeu retrouve immédiatement son affinité d'origine. |
-| **À la fermeture du jeu** | *Rester ouvert* : reste dans la zone de notification, prêt pour la prochaine partie. *Fermer l'app* : se ferme avec StarCraft II. |
 | **Lancer avec Windows** | S'ouvre discrètement dans la zone de notification à la connexion, prêt avant que vous lanciez le jeu. Désactivé par défaut. |
+| **Fermer quand StarCraft II se ferme** | Activé : l'application se ferme avec le jeu. Désactivé : elle reste dans la zone de notification, prête pour la prochaine partie. Désactivé par défaut. |
 | **Langue** (barre du haut) | English, Español, Português (Brasil), Deutsch, Français, Italiano, Русский, 日本語, 한국어 et 简体中文. Suit la langue de Windows tant que vous n'en choisissez pas une. |
 | **Thème** (barre du haut) | Lune pour sombre, soleil pour clair. Tant que vous n'y touchez pas, il suit Windows. |
 | **Faire un don** (barre du haut) | Ouvre PayPal, si vous souhaitez soutenir le projet. |

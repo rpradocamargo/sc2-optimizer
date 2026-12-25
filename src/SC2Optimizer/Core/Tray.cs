@@ -49,13 +49,13 @@ namespace SC2Optimizer.Core
             string status;
             switch (o.State)
             {
-                case OptState.Optimized: status = Loc.T("TrayOptimized"); break;
-                case OptState.Waiting: status = Loc.T("TrayWaiting"); break;
+                case OptState.Optimized: status = Loc.T("OptTitle"); break;
+                case OptState.Waiting: status = Loc.T("Waiting"); break;
                 case OptState.Paused: status = Loc.T("Paused"); break;
-                case OptState.NothingToTune: status = Loc.T("TrayNothing"); break;
-                default: status = Loc.T("TrayAdmin"); break;
+                case OptState.NothingToTune: status = Loc.T("NoneTitle"); break;
+                default: status = Loc.T("BlockedTitle"); break;
             }
-            string tip = "SC2 Optimizer · " + status;
+            string tip = "SC2 Optimizer\n" + status;
             _icon.Text = tip.Length > 63 ? tip.Substring(0, 63) : tip;  // Windows limit for tray tooltips
         }
 

@@ -34,8 +34,8 @@ Num processador sem núcleos E (a maioria dos AMD Ryzen e Intel mais antigos) n�
 | Opção | O que faz |
 |---|---|
 | **Otimizador** ligado / desligado | Ligado: o StarCraft II vai para os núcleos P assim que abre. Desligado: o jogo volta na hora para a afinidade original. |
-| **Quando o jogo fechar** | *Manter aberto*: fica na bandeja, pronto para a próxima partida. *Fechar app*: se despede e fecha junto com o StarCraft II. |
 | **Iniciar com o Windows** | Abre discretamente na bandeja quando você entra no Windows, pronto antes de você abrir o jogo. Desligado por padrão. |
+| **Fechar quando o StarCraft II fechar** | Ligado: o app fecha junto com o jogo. Desligado: fica na bandeja, pronto para a próxima partida. Desligado por padrão. |
 | **Idioma** (barra superior) | English, Español, Português (Brasil), Deutsch, Français, Italiano, Русский, 日本語, 한국어 e 简体中文. Segue o idioma do Windows até você escolher um. |
 | **Tema** (barra superior) | Lua para escuro, sol para claro. Enquanto você não mexer, segue o Windows. |
 | **Doar** (barra superior) | Abre o PayPal, se quiser apoiar o projeto. |

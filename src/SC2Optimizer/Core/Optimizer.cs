@@ -40,8 +40,6 @@ namespace SC2Optimizer.Core
 
         public OptState State { get; private set; }
         public bool GameRunning { get { return _game != null; } }
-        public int GamePid { get { return _game == null ? 0 : _game.Id; } }
-        public DateTime Since { get; private set; }
         public string Error { get; private set; }
         public CpuTopology Cpu { get { return _cpu; } }
 
@@ -63,9 +61,6 @@ namespace SC2Optimizer.Core
             _blockedPid = 0;
             Tick();
         }
-
-        /// <summary>Try again after Windows refused (for example after the user restarted us as administrator).</summary>
-        public void Retry() { _blockedPid = 0; Tick(); }
 
         private void Tick()
         {
@@ -111,8 +106,6 @@ namespace SC2Optimizer.Core
                     _originalMask = current == mask ? AllProcessors() : current;
                 if (current != mask)
                     _game.ProcessorAffinity = new IntPtr(mask);
-                if (_appliedPid != _game.Id || State != OptState.Optimized)
-                    Since = DateTime.Now;
                 _appliedPid = _game.Id;
                 Error = null;
                 Set(OptState.Optimized);

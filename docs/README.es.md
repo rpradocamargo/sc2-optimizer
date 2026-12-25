@@ -34,8 +34,8 @@ En una CPU sin núcleos E (la mayoría de AMD Ryzen e Intel antiguos) no hay nad
 | Opción | Qué hace |
 |---|---|
 | **Optimizador** activado / desactivado | Activado: StarCraft II pasa a los núcleos P en cuanto arranca. Desactivado: el juego recupera su afinidad original al instante. |
-| **Al cerrar el juego** | *Mantener*: sigue en la bandeja, listo para la próxima partida. *Cerrar app*: se despide y se cierra junto con StarCraft II. |
 | **Iniciar con Windows** | Se abre en silencio en la bandeja al iniciar sesión, para estar listo antes de abrir el juego. Desactivado por defecto. |
+| **Cerrar cuando se cierre StarCraft II** | Activado: la aplicación se cierra con el juego. Desactivado: sigue en la bandeja, lista para la próxima partida. Desactivado por defecto. |
 | **Idioma** (barra superior) | English, Español, Português (Brasil), Deutsch, Français, Italiano, Русский, 日本語, 한국어 y 简体中文. Sigue el idioma de Windows hasta que elijas uno. |
 | **Tema** (barra superior) | Luna para oscuro, sol para claro. Mientras no lo toques, sigue a Windows. |
 | **Donar** (barra superior) | Abre PayPal, por si quieres apoyar el proyecto. |

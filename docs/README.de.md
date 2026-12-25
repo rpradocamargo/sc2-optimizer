@@ -34,8 +34,8 @@ Auf einer CPU ohne E-Kerne (die meisten AMD Ryzen, ältere Intel) gibt es nichts
 | Einstellung | Was sie macht |
 |---|---|
 | **Optimierer** ein / aus | Ein: StarCraft II wechselt beim Start sofort auf die P-Kerne. Aus: Das Spiel bekommt sofort seine ursprüngliche Affinität zurück. |
-| **Wenn das Spiel endet** | *Geöffnet lassen*: bleibt im Infobereich, bereit fürs nächste Match. *App beenden*: verabschiedet sich und schließt mit StarCraft II. |
 | **Mit Windows starten** | Startet beim Anmelden unauffällig im Infobereich, damit es bereit ist, bevor du das Spiel öffnest. Standardmäßig aus. |
+| **Schließen, wenn StarCraft II beendet wird** | Ein: Die App beendet sich mit dem Spiel. Aus: Sie bleibt im Infobereich, bereit fürs nächste Match. Standardmäßig aus. |
 | **Sprache** (obere Leiste) | English, Español, Português (Brasil), Deutsch, Français, Italiano, Русский, 日本語, 한국어 und 简体中文. Folgt der Windows-Sprache, bis du eine auswählst. |
 | **Design** (obere Leiste) | Mond für dunkel, Sonne für hell. Solange du nichts änderst, folgt es Windows. |
 | **Spenden** (obere Leiste) | Öffnet PayPal, falls du das Projekt unterstützen möchtest. |
