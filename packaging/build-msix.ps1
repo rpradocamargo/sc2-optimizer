@@ -42,9 +42,20 @@ try {
             Replace('$PUBLISHER_DISPLAY$', [Security.SecurityElement]::Escape($PublisherDisplay)).Replace('$VERSION$', $version)
     Set-Content (Join-Path $layout 'AppxManifest.xml') $m -Encoding utf8
 
+    # Index the scale-/targetsize- images so Windows picks the exact icon size.
+    $makePri = Join-Path (Split-Path $MakeAppx -Parent) 'makepri.exe'
+    $priConfig = "$layout.priconfig.xml"
+    & $makePri createconfig /cf $priConfig /dq en-US /o | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "makepri createconfig failed ($LASTEXITCODE)" }
+    [xml]$pri = Get-Content $priConfig
+    if ($pri.resources.packaging) { $pri.resources.RemoveChild($pri.resources.SelectSingleNode('packaging')) | Out-Null }  # one .pri, no split packages
+    $pri.Save($priConfig)
+    & $makePri new /pr $layout /cf $priConfig /mn (Join-Path $layout 'AppxManifest.xml') /of (Join-Path $layout 'resources.pri') /o | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "makepri failed ($LASTEXITCODE)" }
+
     New-Item -ItemType Directory -Force (Split-Path $Out -Parent) | Out-Null
     & $MakeAppx pack /o /d $layout /p $Out
     if ($LASTEXITCODE -ne 0) { throw "makeappx failed ($LASTEXITCODE)" }
     Write-Host "MSIX $version -> $Out"
 }
-finally { Remove-Item $layout -Recurse -Force -ErrorAction SilentlyContinue }
+finally { Remove-Item $layout, "$layout.priconfig.xml" -Recurse -Force -ErrorAction SilentlyContinue }

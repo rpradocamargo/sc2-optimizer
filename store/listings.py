@@ -39,7 +39,7 @@ On processors without E-cores (most AMD Ryzen and older Intel), Windows already 
             "No network access, no telemetry",
         ],
         keywords=["StarCraft II", "SC2", "P-cores", "CPU affinity", "gaming performance", "hybrid CPU", "E-cores"],
-        whatsnew="A simpler window: the status and its switch side by side, fewer words, and details in tooltips. Closing the app with the game is now a single switch.",
+        whatsnew="A new icon, sharp at every size, from the taskbar to the Start menu.",
     ),
     "es": dict(
         short="Mantiene StarCraft II en tus núcleos de rendimiento, lejos de los núcleos E. Un interruptor.",
@@ -64,7 +64,7 @@ En procesadores sin núcleos E (la mayoría de AMD Ryzen e Intel antiguos), Wind
             "Sin acceso a la red, sin telemetría",
         ],
         keywords=["StarCraft II", "SC2", "núcleos P", "afinidad de CPU", "rendimiento en juegos", "CPU híbrida", "núcleos E"],
-        whatsnew="Una ventana más sencilla: el estado y su interruptor juntos, menos texto y los detalles en la información emergente. Cerrar la aplicación con el juego es ahora un solo interruptor.",
+        whatsnew="Un icono nuevo, nítido en todos los tamaños, desde la barra de tareas hasta el menú Inicio.",
     ),
     "pt-BR": dict(
         short="Mantém o StarCraft II nos seus núcleos de desempenho, longe dos núcleos E. Um botão.",
@@ -89,7 +89,7 @@ Em processadores sem núcleos E (a maioria dos AMD Ryzen e Intel mais antigos), 
             "Sem acesso à rede, sem telemetria",
         ],
         keywords=["StarCraft II", "SC2", "núcleos P", "afinidade de CPU", "desempenho em jogos", "CPU híbrida", "núcleos E"],
-        whatsnew="Uma janela mais simples: o status e o botão lado a lado, menos texto e os detalhes nas dicas ao passar o mouse. Fechar o app junto com o jogo agora é um único botão.",
+        whatsnew="Um ícone novo, nítido em todos os tamanhos, da barra de tarefas ao menu Iniciar.",
     ),
     "de": dict(
         short="Hält StarCraft II auf deinen Performance-Kernen, weg von den E-Kernen. Ein Schalter.",
@@ -114,7 +114,7 @@ Auf Prozessoren ohne E-Kerne (die meisten AMD Ryzen und ältere Intel) nutzt Win
             "Kein Netzwerkzugriff, keine Telemetrie",
         ],
         keywords=["StarCraft II", "SC2", "P-Kerne", "CPU-Affinität", "Gaming-Leistung", "Hybrid-CPU", "E-Kerne"],
-        whatsnew="Ein einfacheres Fenster: Status und Schalter nebeneinander, weniger Text, Details in Tooltips. Das Schließen mit dem Spiel ist jetzt ein einziger Schalter.",
+        whatsnew="Ein neues Symbol, scharf in jeder Größe, von der Taskleiste bis zum Startmenü.",
     ),
     "fr": dict(
         short="Garde StarCraft II sur vos cœurs performance, loin des cœurs E. Un seul interrupteur.",
@@ -139,7 +139,7 @@ Sur les processeurs sans cœurs E (la plupart des AMD Ryzen et les Intel plus an
             "Aucun accès réseau, aucune télémétrie",
         ],
         keywords=["StarCraft II", "SC2", "cœurs P", "affinité processeur", "performances en jeu", "processeur hybride", "cœurs E"],
-        whatsnew="Une fenêtre plus simple : l'état et son interrupteur côte à côte, moins de texte et les détails dans les info-bulles. Fermer l'application avec le jeu se fait maintenant avec un seul interrupteur.",
+        whatsnew="Une nouvelle icône, nette à toutes les tailles, de la barre des tâches au menu Démarrer.",
     ),
     "it": dict(
         short="Tiene StarCraft II sui core ad alte prestazioni, lontano dai core E. Un interruttore.",
@@ -164,7 +164,7 @@ Sui processori senza core E (la maggior parte degli AMD Ryzen e Intel più vecch
             "Nessun accesso alla rete, nessuna telemetria",
         ],
         keywords=["StarCraft II", "SC2", "core P", "affinità CPU", "prestazioni di gioco", "CPU ibrida", "core E"],
-        whatsnew="Una finestra più semplice: lo stato e il suo interruttore affiancati, meno testo e i dettagli nei suggerimenti. Chiudere l'app insieme al gioco ora è un solo interruttore.",
+        whatsnew="Una nuova icona, nitida a ogni dimensione, dalla barra delle applicazioni al menu Start.",
     ),
     "ru": dict(
         short="Держит StarCraft II на производительных ядрах, подальше от E-ядер. Один переключатель.",
@@ -189,7 +189,7 @@ SC2 Optimizer ждёт запуска StarCraft II и держит игру на
             "Без доступа к сети и телеметрии",
         ],
         keywords=["StarCraft II", "SC2", "P-ядра", "привязка к ЦП", "производительность в играх", "гибридный процессор", "E-ядра"],
-        whatsnew="Более простое окно: состояние и переключатель рядом, меньше текста, подробности во всплывающих подсказках. Закрытие вместе с игрой теперь включается одним переключателем.",
+        whatsnew="Новый значок, чёткий в любом размере: от панели задач до меню «Пуск».",
     ),
     "ja": dict(
         short="StarCraft II を P コアで動かし、E コアから遠ざけます。スイッチひとつで。",
@@ -214,7 +214,7 @@ E コアのないプロセッサー（ほとんどの AMD Ryzen や古い Intel�
             "ネットワーク通信なし、テレメトリなし",
         ],
         keywords=["StarCraft II", "SC2", "P コア", "CPU アフィニティ", "ゲーム パフォーマンス", "ハイブリッド CPU", "E コア"],
-        whatsnew="ウィンドウがシンプルになりました。状態とスイッチを並べ、文字を減らし、詳細はツールチップに移しました。ゲームと一緒にアプリを閉じる設定も、スイッチひとつになりました。",
+        whatsnew="アイコンを新しくしました。タスクバーからスタート メニューまで、どのサイズでもくっきり表示されます。",
     ),
     "ko": dict(
         short="StarCraft II를 성능 코어에서 실행하고 E 코어는 피합니다. 스위치 하나로.",
@@ -239,7 +239,7 @@ E 코어가 없는 프로세서(대부분의 AMD Ryzen과 구형 Intel)에서는
             "네트워크 접근 없음, 원격 분석 없음",
         ],
         keywords=["StarCraft II", "SC2", "P 코어", "CPU 선호도", "게임 성능", "하이브리드 CPU", "E 코어"],
-        whatsnew="창이 더 단순해졌습니다. 상태와 스위치를 나란히 두고, 글을 줄이고, 자세한 내용은 도구 설명으로 옮겼습니다. 게임과 함께 앱을 닫는 설정도 스위치 하나로 바뀌었습니다.",
+        whatsnew="새 아이콘을 적용했습니다. 작업 표시줄부터 시작 메뉴까지 모든 크기에서 선명합니다.",
     ),
     "zh-Hans": dict(
         short="让 StarCraft II 始终运行在性能核上，远离能效核。一个开关就够了。",
@@ -264,7 +264,7 @@ SC2 Optimizer 会等待 StarCraft II 启动，并让它始终运行在性能核�
             "不访问网络，没有遥测",
         ],
         keywords=["StarCraft II", "SC2", "性能核", "CPU 相关性", "游戏性能", "混合架构 CPU", "能效核"],
-        whatsnew="窗口更简洁：状态和开关并排显示，文字更少，详细信息移到工具提示中。随游戏一起关闭应用现在只需一个开关。",
+        whatsnew="全新图标，从任务栏到“开始”菜单，在各种尺寸下都清晰锐利。",
     ),
 }
 
