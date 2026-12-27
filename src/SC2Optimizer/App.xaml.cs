@@ -77,6 +77,7 @@ namespace SC2Optimizer
             // --store: screenshots of the Store build, which has no update switch.
             bool store = !Updater.Supported || e.Args.Any(a => a.Equals("--store", StringComparison.OrdinalIgnoreCase));
             Ui = new MainWindow(showUpdates: !store);
+            if (shot >= 0) Ui.IsHitTestVisible = false;  // no hover or stray clicks in screenshots
             Tray = new Tray();
             Optimizer.Changed += () => { Ui.Render(); Tray.Render(); };
             Loc.Changed += () => { Ui.Render(); Tray.Render(); };

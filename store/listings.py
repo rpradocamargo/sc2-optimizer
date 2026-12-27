@@ -39,7 +39,7 @@ On processors without E-cores (most AMD Ryzen and older Intel), Windows already 
             "No network access, no telemetry",
         ],
         keywords=["StarCraft II", "SC2", "P-cores", "CPU affinity", "gaming performance", "hybrid CPU", "E-cores"],
-        whatsnew="A new icon, sharp at every size, from the taskbar to the Start menu.",
+        whatsnew="Language, theme and Donate are now in the title bar, so the window is smaller and simpler.",
     ),
     "es": dict(
         short="Mantiene StarCraft II en tus núcleos de rendimiento, lejos de los núcleos E. Un interruptor.",
@@ -64,7 +64,7 @@ En procesadores sin núcleos E (la mayoría de AMD Ryzen e Intel antiguos), Wind
             "Sin acceso a la red, sin telemetría",
         ],
         keywords=["StarCraft II", "SC2", "núcleos P", "afinidad de CPU", "rendimiento en juegos", "CPU híbrida", "núcleos E"],
-        whatsnew="Un icono nuevo, nítido en todos los tamaños, desde la barra de tareas hasta el menú Inicio.",
+        whatsnew="El idioma, el tema y Donar ahora están en la barra de título, así la ventana es más pequeña y sencilla.",
     ),
     "pt-BR": dict(
         short="Mantém o StarCraft II nos seus núcleos de desempenho, longe dos núcleos E. Um botão.",
@@ -89,7 +89,7 @@ Em processadores sem núcleos E (a maioria dos AMD Ryzen e Intel mais antigos), 
             "Sem acesso à rede, sem telemetria",
         ],
         keywords=["StarCraft II", "SC2", "núcleos P", "afinidade de CPU", "desempenho em jogos", "CPU híbrida", "núcleos E"],
-        whatsnew="Um ícone novo, nítido em todos os tamanhos, da barra de tarefas ao menu Iniciar.",
+        whatsnew="Idioma, tema e Doar agora ficam na barra de título, e a janela ficou menor e mais simples.",
     ),
     "de": dict(
         short="Hält StarCraft II auf deinen Performance-Kernen, weg von den E-Kernen. Ein Schalter.",
@@ -114,7 +114,7 @@ Auf Prozessoren ohne E-Kerne (die meisten AMD Ryzen und ältere Intel) nutzt Win
             "Kein Netzwerkzugriff, keine Telemetrie",
         ],
         keywords=["StarCraft II", "SC2", "P-Kerne", "CPU-Affinität", "Gaming-Leistung", "Hybrid-CPU", "E-Kerne"],
-        whatsnew="Ein neues Symbol, scharf in jeder Größe, von der Taskleiste bis zum Startmenü.",
+        whatsnew="Sprache, Design und Spenden sind jetzt in der Titelleiste. Das Fenster ist dadurch kleiner und einfacher.",
     ),
     "fr": dict(
         short="Garde StarCraft II sur vos cœurs performance, loin des cœurs E. Un seul interrupteur.",
@@ -139,7 +139,7 @@ Sur les processeurs sans cœurs E (la plupart des AMD Ryzen et les Intel plus an
             "Aucun accès réseau, aucune télémétrie",
         ],
         keywords=["StarCraft II", "SC2", "cœurs P", "affinité processeur", "performances en jeu", "processeur hybride", "cœurs E"],
-        whatsnew="Une nouvelle icône, nette à toutes les tailles, de la barre des tâches au menu Démarrer.",
+        whatsnew="La langue, le thème et le bouton de don sont maintenant dans la barre de titre : la fenêtre est plus petite et plus simple.",
     ),
     "it": dict(
         short="Tiene StarCraft II sui core ad alte prestazioni, lontano dai core E. Un interruttore.",
@@ -164,7 +164,7 @@ Sui processori senza core E (la maggior parte degli AMD Ryzen e Intel più vecch
             "Nessun accesso alla rete, nessuna telemetria",
         ],
         keywords=["StarCraft II", "SC2", "core P", "affinità CPU", "prestazioni di gioco", "CPU ibrida", "core E"],
-        whatsnew="Una nuova icona, nitida a ogni dimensione, dalla barra delle applicazioni al menu Start.",
+        whatsnew="Lingua, tema e Dona sono ora nella barra del titolo, così la finestra è più piccola e semplice.",
     ),
     "ru": dict(
         short="Держит StarCraft II на производительных ядрах, подальше от E-ядер. Один переключатель.",
@@ -189,7 +189,7 @@ SC2 Optimizer ждёт запуска StarCraft II и держит игру на
             "Без доступа к сети и телеметрии",
         ],
         keywords=["StarCraft II", "SC2", "P-ядра", "привязка к ЦП", "производительность в играх", "гибридный процессор", "E-ядра"],
-        whatsnew="Новый значок, чёткий в любом размере: от панели задач до меню «Пуск».",
+        whatsnew="Язык, тема и кнопка «Поддержать» теперь в заголовке окна, а само окно стало меньше и проще.",
     ),
     "ja": dict(
         short="StarCraft II を P コアで動かし、E コアから遠ざけます。スイッチひとつで。",
@@ -214,7 +214,7 @@ E コアのないプロセッサー（ほとんどの AMD Ryzen や古い Intel�
             "ネットワーク通信なし、テレメトリなし",
         ],
         keywords=["StarCraft II", "SC2", "P コア", "CPU アフィニティ", "ゲーム パフォーマンス", "ハイブリッド CPU", "E コア"],
-        whatsnew="アイコンを新しくしました。タスクバーからスタート メニューまで、どのサイズでもくっきり表示されます。",
+        whatsnew="言語、テーマ、寄付ボタンをタイトル バーに移し、ウィンドウを小さくシンプルにしました。",
     ),
     "ko": dict(
         short="StarCraft II를 성능 코어에서 실행하고 E 코어는 피합니다. 스위치 하나로.",
@@ -239,7 +239,7 @@ E 코어가 없는 프로세서(대부분의 AMD Ryzen과 구형 Intel)에서는
             "네트워크 접근 없음, 원격 분석 없음",
         ],
         keywords=["StarCraft II", "SC2", "P 코어", "CPU 선호도", "게임 성능", "하이브리드 CPU", "E 코어"],
-        whatsnew="새 아이콘을 적용했습니다. 작업 표시줄부터 시작 메뉴까지 모든 크기에서 선명합니다.",
+        whatsnew="언어, 테마, 후원하기를 제목 표시줄로 옮겨 창이 더 작고 단순해졌습니다.",
     ),
     "zh-Hans": dict(
         short="让 StarCraft II 始终运行在性能核上，远离能效核。一个开关就够了。",
@@ -264,7 +264,7 @@ SC2 Optimizer 会等待 StarCraft II 启动，并让它始终运行在性能核�
             "不访问网络，没有遥测",
         ],
         keywords=["StarCraft II", "SC2", "性能核", "CPU 相关性", "游戏性能", "混合架构 CPU", "能效核"],
-        whatsnew="全新图标，从任务栏到“开始”菜单，在各种尺寸下都清晰锐利。",
+        whatsnew="语言、主题和捐赠现在位于标题栏，窗口更小、更简洁。",
     ),
 }
 

@@ -46,7 +46,7 @@ store/screenshots/<language>/*.png (1920x1080)
 store/StoreIcon-300.png
 
 ## What's new in this version
-A new icon, sharp at every size, from the taskbar to the Start menu.
+Language, theme and Donate are now in the title bar, so the window is smaller and simpler.
 
 ## Restricted capability justification (runFullTrust)
 SC2 Optimizer is a desktop (WPF) app. It needs full trust to find the StarCraft II process and set its processor affinity with the standard Windows process API, the same setting Task Manager's "Set affinity" changes.
