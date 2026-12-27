@@ -23,7 +23,7 @@ namespace SC2Optimizer
         private OptState? _shown;
         private bool _shownGame;
 
-        public MainWindow()
+        public MainWindow(bool showUpdates)
         {
             InitializeComponent();
             AppName.ToolTip = App.Version;
@@ -32,6 +32,8 @@ namespace SC2Optimizer
             var settings = App.Current.Settings;
             EnabledSwitch.IsChecked = settings.Enabled;
             ExitSwitch.IsChecked = settings.ExitWithGame;
+            UpdateSwitch.IsChecked = settings.AutoUpdate;
+            UpdateSwitch.Visibility = showUpdates ? Visibility.Visible : Visibility.Collapsed;
 
             foreach (var name in Loc.Names) LanguageBox.Items.Add(name);
             LanguageBox.SelectedIndex = Loc.Index;
@@ -122,6 +124,8 @@ namespace SC2Optimizer
                     break;
             }
 
+            RenderUpdate();
+
             bool changed = _shown != o.State || _shownGame != o.GameRunning;
             StatusTitle.Text = title;
             StatusDetail.Text = detail;
@@ -148,6 +152,14 @@ namespace SC2Optimizer
             if (changed && _shown != null) Animate(o.State);
             _shown = o.State;
             _shownGame = o.GameRunning;
+        }
+
+        /// <summary>Only speaks up when a new version can't be installed.</summary>
+        public void RenderUpdate()
+        {
+            string version = App.Current.Updater == null ? null : App.Current.Updater.BlockedVersion;
+            UpdateNote.Visibility = version == null ? Visibility.Collapsed : Visibility.Visible;
+            if (version != null) UpdateNote.Text = Loc.F("UpdateReadOnly", version);
         }
 
         private static readonly DependencyProperty Shape_Stroke = System.Windows.Shapes.Shape.StrokeProperty;
@@ -192,6 +204,14 @@ namespace SC2Optimizer
             if (_loading) return;
             App.Current.Settings.ExitWithGame = ExitSwitch.IsChecked == true;
             App.Current.Settings.Save();
+        }
+
+        private void OnUpdateChanged(object sender, RoutedEventArgs e)
+        {
+            if (_loading) return;
+            App.Current.Settings.AutoUpdate = UpdateSwitch.IsChecked == true;
+            App.Current.Settings.Save();
+            if (App.Current.Updater != null) App.Current.Updater.Reset();
         }
 
         private void OnThemeToggled(object sender, RoutedEventArgs e)

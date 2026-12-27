@@ -38,7 +38,7 @@ namespace SC2Optimizer.Core
             }
         }
 
-        private static string ExePath { get { return System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName; } }
+        public static string ExePath { get { return System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName; } }
 
         /// <summary>True when Windows launched us at sign-in (packaged startup task, or the Run key's --tray).</summary>
         public static bool LaunchedAtSignIn(string[] args)

@@ -12,10 +12,13 @@ namespace SC2Optimizer
         private const string InstanceName = "SC2Optimizer.SingleInstance.v2";
         private Mutex _mutex;
         private EventWaitHandle _showSignal;
+        private bool _closing;
 
         public Settings Settings { get; private set; }
         public Optimizer Optimizer { get; private set; }
         public Tray Tray { get; private set; }
+        /// <summary>Null in the Store build and in screenshot runs.</summary>
+        public Updater Updater { get; private set; }
         public MainWindow Ui { get; private set; }
 
         public static new App Current { get { return (App)Application.Current; } }
@@ -71,7 +74,9 @@ namespace SC2Optimizer
             Optimizer = new Optimizer(CpuTopology.Detect(), Settings.Enabled);
             Optimizer.GameClosed += OnGameClosed;
 
-            Ui = new MainWindow();
+            // --store: screenshots of the Store build, which has no update switch.
+            bool store = !Updater.Supported || e.Args.Any(a => a.Equals("--store", StringComparison.OrdinalIgnoreCase));
+            Ui = new MainWindow(showUpdates: !store);
             Tray = new Tray();
             Optimizer.Changed += () => { Ui.Render(); Tray.Render(); };
             Loc.Changed += () => { Ui.Render(); Tray.Render(); };
@@ -82,7 +87,14 @@ namespace SC2Optimizer
             if (!Core.Startup.LaunchedAtSignIn(e.Args))  // at sign-in it stays in the tray
                 ShowMain();
 
-            // --shot <file.png> [light|dark] [--lang <code>]: render the window to a PNG and exit (README / Store screenshots).
+            if (!store && shot < 0)
+            {
+                Updater = new Updater();
+                Updater.Changed += Ui.RenderUpdate;
+                Updater.Start();
+            }
+
+            // --shot <file.png> [light|dark] [--lang <code>] [--store]: render the window to a PNG and exit (README / Store screenshots).
             if (shot >= 0 && shot + 1 < e.Args.Length)
             {
                 string file = e.Args[shot + 1];
@@ -118,6 +130,7 @@ namespace SC2Optimizer
         private void OnGameClosed()
         {
             if (!Settings.ExitWithGame) return;
+            _closing = true;
             // Leave the icon up long enough for Windows to show the notification.
             Ui.Hide();
             Tray.Notify(Loc.T("ExitNotify"), "SC2 Optimizer");
@@ -127,7 +140,16 @@ namespace SC2Optimizer
         }
 
         /// <summary>Relaunch elevated, for when StarCraft II itself runs as administrator.</summary>
-        public void RestartAsAdmin()
+        public void RestartAsAdmin() { Relaunch(new ProcessStartInfo(Core.Startup.ExePath) { Verb = "runas", UseShellExecute = true }); }
+
+        /// <summary>Moves to a freshly installed version, back in the tray. Waits while the window is open or the game is running.</summary>
+        public void RestartIfIdle()
+        {
+            if (_closing || Ui.IsVisible || Optimizer.GameRunning) return;
+            Relaunch(new ProcessStartInfo(Core.Startup.ExePath, "--tray") { UseShellExecute = false });
+        }
+
+        private void Relaunch(ProcessStartInfo next)
         {
             try
             {
@@ -137,12 +159,12 @@ namespace SC2Optimizer
                     _mutex.Dispose();
                     _mutex = null;
                 }
-                Process.Start(new ProcessStartInfo(Process.GetCurrentProcess().MainModule.FileName) { Verb = "runas", UseShellExecute = true });
+                Process.Start(next);
                 Quit();
             }
             catch
             {
-                // The user said no to the UAC prompt: keep running as we were.
+                // It didn't start (for example, the user said no to the UAC prompt): keep running as we were.
                 bool ignored;
                 if (_mutex == null) _mutex = new Mutex(true, InstanceName, out ignored);
             }

@@ -36,6 +36,7 @@ Su una CPU senza core E (la maggior parte degli AMD Ryzen, Intel più vecchi) no
 | **Ottimizzatore** attivato / disattivato | Attivato: StarCraft II passa ai core P appena parte. Disattivato: il gioco riprende subito la sua affinità originale. |
 | **Avvia con Windows** | Si apre in silenzio nell'area di notifica all'accesso, così è pronto prima che avvii il gioco. Disattivato di default. |
 | **Chiudi quando si chiude StarCraft II** | Attivato: l'app si chiude insieme al gioco. Disattivato: resta nell'area di notifica, pronta per la prossima partita. Disattivato di default. |
+| **Aggiorna automaticamente** (versione GitHub) | Installa le nuove versioni da GitHub e si riavvia solo con la finestra chiusa e il gioco non in esecuzione. Attivato di default. La versione dello Store è aggiornata dallo Store. |
 | **Lingua** (barra in alto) | English, Español, Português (Brasil), Deutsch, Français, Italiano, Русский, 日本語, 한국어 e 简体中文. Segue la lingua di Windows finché non ne scegli una. |
 | **Tema** (barra in alto) | Luna per scuro, sole per chiaro. Finché non lo tocchi, segue Windows. |
 | **Dona** (barra in alto) | Apre PayPal, se vuoi sostenere il progetto. |
@@ -53,7 +54,7 @@ Se StarCraft II è avviato come amministratore, Windows non lascia che un'app no
 
 ## Cosa non fa mai
 
-Nessuna injection, nessun hook, nessun overlay, niente che tocchi la memoria o i file del gioco. Imposta una proprietà standard di Windows (`ProcessorAffinity`) su un solo processo, la stessa che cambia *Imposta affinità* in Gestione attività. Nessun servizio, nessuna modifica alla combinazione di risparmio energia, nessun accesso alla rete. L'unica cosa che aggiunge a Windows è la sua voce di avvio, e solo se attivi *Avvia con Windows*.
+Nessuna injection, nessun hook, nessun overlay, niente che tocchi la memoria o i file del gioco. Imposta una proprietà standard di Windows (`ProcessorAffinity`) su un solo processo, la stessa che cambia *Imposta affinità* in Gestione attività. Nessun servizio, nessuna modifica alla combinazione di risparmio energia. L'unico accesso alla rete è il controllo degli aggiornamenti della versione GitHub, che puoi disattivare. L'unica cosa che aggiunge a Windows è la sua voce di avvio, e solo se attivi *Avvia con Windows*.
 
 Le impostazioni sono in `%APPDATA%\SC2Optimizer\settings.ini`.
 

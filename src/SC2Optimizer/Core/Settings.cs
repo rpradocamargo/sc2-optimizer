@@ -11,6 +11,8 @@ namespace SC2Optimizer.Core
     {
         public bool Enabled = true;
         public bool ExitWithGame = false;
+        /// <summary>GitHub build only: the Store updates its own.</summary>
+        public bool AutoUpdate = true;
         public ThemeMode Theme = ThemeMode.System;
         public bool TrayHintShown = false;
         /// <summary>Language code, or empty to follow Windows.</summary>
@@ -34,6 +36,7 @@ namespace SC2Optimizer.Core
                 string v;
                 if (map.TryGetValue("enabled", out v)) s.Enabled = v != "0" && !v.Equals("false", StringComparison.OrdinalIgnoreCase);
                 if (map.TryGetValue("exit_with_game", out v)) s.ExitWithGame = v == "1" || v.Equals("true", StringComparison.OrdinalIgnoreCase);
+                if (map.TryGetValue("auto_update", out v)) s.AutoUpdate = v != "0" && !v.Equals("false", StringComparison.OrdinalIgnoreCase);
                 if (map.TryGetValue("tray_hint_shown", out v)) s.TrayHintShown = v == "1";
                 if (map.TryGetValue("language", out v)) s.Language = v;
                 ThemeMode t;
@@ -52,6 +55,7 @@ namespace SC2Optimizer.Core
                 {
                     "enabled=" + (Enabled ? "1" : "0"),
                     "exit_with_game=" + (ExitWithGame ? "1" : "0"),
+                    "auto_update=" + (AutoUpdate ? "1" : "0"),
                     "theme=" + Theme.ToString().ToLowerInvariant(),
                     "tray_hint_shown=" + (TrayHintShown ? "1" : "0"),
                     "language=" + (Language ?? ""),

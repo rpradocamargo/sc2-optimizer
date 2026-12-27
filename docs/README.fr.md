@@ -36,6 +36,7 @@ Sur un processeur sans cœurs E (la plupart des AMD Ryzen, les Intel plus ancien
 | **Optimiseur** activé / désactivé | Activé : StarCraft II passe sur les cœurs P dès son lancement. Désactivé : le jeu retrouve immédiatement son affinité d'origine. |
 | **Lancer avec Windows** | S'ouvre discrètement dans la zone de notification à la connexion, prêt avant que vous lanciez le jeu. Désactivé par défaut. |
 | **Fermer quand StarCraft II se ferme** | Activé : l'application se ferme avec le jeu. Désactivé : elle reste dans la zone de notification, prête pour la prochaine partie. Désactivé par défaut. |
+| **Mettre à jour automatiquement** (version GitHub) | Installe les nouvelles versions depuis GitHub et ne redémarre que si la fenêtre est fermée et que le jeu n'est pas lancé. Activé par défaut. La version du Store est mise à jour par le Store. |
 | **Langue** (barre du haut) | English, Español, Português (Brasil), Deutsch, Français, Italiano, Русский, 日本語, 한국어 et 简体中文. Suit la langue de Windows tant que vous n'en choisissez pas une. |
 | **Thème** (barre du haut) | Lune pour sombre, soleil pour clair. Tant que vous n'y touchez pas, il suit Windows. |
 | **Faire un don** (barre du haut) | Ouvre PayPal, si vous souhaitez soutenir le projet. |
@@ -53,7 +54,7 @@ Si StarCraft II tourne en administrateur, Windows empêche une application norma
 
 ## Ce qu'il ne fait jamais
 
-Pas d'injection, pas de hooks, pas d'overlay, rien qui touche la mémoire ou les fichiers du jeu. Il modifie une propriété standard de Windows (`ProcessorAffinity`) sur un seul processus, la même que *Définir l'affinité* dans le Gestionnaire des tâches. Pas de services, pas de changement de mode d'alimentation, pas d'accès réseau. La seule chose qu'il ajoute à Windows est son entrée de démarrage, et seulement si vous activez *Lancer avec Windows*.
+Pas d'injection, pas de hooks, pas d'overlay, rien qui touche la mémoire ou les fichiers du jeu. Il modifie une propriété standard de Windows (`ProcessorAffinity`) sur un seul processus, la même que *Définir l'affinité* dans le Gestionnaire des tâches. Pas de services, pas de changement de mode d'alimentation. Le seul accès réseau est la recherche de mises à jour de la version GitHub, que vous pouvez désactiver. La seule chose qu'il ajoute à Windows est son entrée de démarrage, et seulement si vous activez *Lancer avec Windows*.
 
 Les paramètres sont dans `%APPDATA%\SC2Optimizer\settings.ini`.
 

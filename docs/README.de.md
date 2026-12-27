@@ -36,6 +36,7 @@ Auf einer CPU ohne E-Kerne (die meisten AMD Ryzen, ältere Intel) gibt es nichts
 | **Optimierer** ein / aus | Ein: StarCraft II wechselt beim Start sofort auf die P-Kerne. Aus: Das Spiel bekommt sofort seine ursprüngliche Affinität zurück. |
 | **Mit Windows starten** | Startet beim Anmelden unauffällig im Infobereich, damit es bereit ist, bevor du das Spiel öffnest. Standardmäßig aus. |
 | **Schließen, wenn StarCraft II beendet wird** | Ein: Die App beendet sich mit dem Spiel. Aus: Sie bleibt im Infobereich, bereit fürs nächste Match. Standardmäßig aus. |
+| **Automatisch aktualisieren** (GitHub-Version) | Installiert neue Versionen von GitHub und startet nur neu, wenn das Fenster geschlossen ist und das Spiel nicht läuft. Standardmäßig ein. Die Store-Version wird vom Store aktualisiert. |
 | **Sprache** (obere Leiste) | English, Español, Português (Brasil), Deutsch, Français, Italiano, Русский, 日本語, 한국어 und 简体中文. Folgt der Windows-Sprache, bis du eine auswählst. |
 | **Design** (obere Leiste) | Mond für dunkel, Sonne für hell. Solange du nichts änderst, folgt es Windows. |
 | **Spenden** (obere Leiste) | Öffnet PayPal, falls du das Projekt unterstützen möchtest. |
@@ -53,7 +54,7 @@ Läuft StarCraft II als Administrator, lässt Windows eine normale App nicht her
 
 ## Was es nie macht
 
-Keine Injection, keine Hooks, kein Overlay, nichts, was Speicher oder Dateien des Spiels anfasst. Es setzt eine Standard-Prozesseigenschaft von Windows (`ProcessorAffinity`) bei einem einzigen Prozess, dieselbe, die *Zugehörigkeit festlegen* im Task-Manager ändert. Keine Dienste, keine Energieplan-Änderungen, kein Netzwerkzugriff. Das Einzige, was es Windows hinzufügt, ist sein Autostart-Eintrag, und nur, wenn du *Mit Windows starten* einschaltest.
+Keine Injection, keine Hooks, kein Overlay, nichts, was Speicher oder Dateien des Spiels anfasst. Es setzt eine Standard-Prozesseigenschaft von Windows (`ProcessorAffinity`) bei einem einzigen Prozess, dieselbe, die *Zugehörigkeit festlegen* im Task-Manager ändert. Keine Dienste, keine Energieplan-Änderungen. Der einzige Netzwerkzugriff ist die Update-Prüfung der GitHub-Version, die du ausschalten kannst. Das Einzige, was es Windows hinzufügt, ist sein Autostart-Eintrag, und nur, wenn du *Mit Windows starten* einschaltest.
 
 Die Einstellungen liegen in `%APPDATA%\SC2Optimizer\settings.ini`.
 

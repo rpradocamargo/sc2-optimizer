@@ -252,6 +252,52 @@ namespace SC2Optimizer.Core
                 "이 설정은 조직에서 관리합니다.",
                 "此设置由你的组织管理。" } },
 
+            // ---------------------------------------------------------------- updates (GitHub build)
+            { "UpdateTitle", new[] {
+                "Update automatically",
+                "Actualizar automáticamente",
+                "Atualizar automaticamente",
+                "Automatisch aktualisieren",
+                "Mettre à jour automatiquement",
+                "Aggiorna automaticamente",
+                "Обновлять автоматически",
+                "自動的に更新",
+                "자동 업데이트",
+                "自动更新" } },
+            { "UpdateSub", new[] {
+                "Installs new versions from GitHub",
+                "Instala las nuevas versiones desde GitHub",
+                "Instala as novas versões do GitHub",
+                "Installiert neue Versionen von GitHub",
+                "Installe les nouvelles versions depuis GitHub",
+                "Installa le nuove versioni da GitHub",
+                "Устанавливает новые версии с GitHub",
+                "新しいバージョンを GitHub からインストールします",
+                "GitHub에서 새 버전을 설치합니다",
+                "从 GitHub 安装新版本" } },
+            { "UpdateReadOnly", new[] {
+                "Version {0} can't be installed in this folder. Download it from GitHub.",
+                "La versión {0} no se puede instalar en esta carpeta. Descárgala desde GitHub.",
+                "A versão {0} não pode ser instalada nesta pasta. Baixe pelo GitHub.",
+                "Version {0} kann in diesem Ordner nicht installiert werden. Lade sie von GitHub herunter.",
+                "La version {0} ne peut pas être installée dans ce dossier. Téléchargez-la depuis GitHub.",
+                "La versione {0} non può essere installata in questa cartella. Scaricala da GitHub.",
+                "Версию {0} нельзя установить в эту папку. Скачайте её с GitHub.",
+                "バージョン {0} はこのフォルダーにインストールできません。GitHub からダウンロードしてください。",
+                "이 폴더에는 버전 {0}을(를) 설치할 수 없습니다. GitHub에서 내려받으세요.",
+                "版本 {0} 无法安装到此文件夹。请从 GitHub 下载。" } },
+            { "Updated", new[] {
+                "Updated to version {0}",
+                "Actualizado a la versión {0}",
+                "Atualizado para a versão {0}",
+                "Auf Version {0} aktualisiert",
+                "Mis à jour vers la version {0}",
+                "Aggiornato alla versione {0}",
+                "Обновлено до версии {0}",
+                "バージョン {0} に更新しました",
+                "버전 {0}(으)로 업데이트했습니다",
+                "已更新到版本 {0}" } },
+
             // ---------------------------------------------------------------- title bar link
             { "GitHubTip", new[] {
                 "Source code on GitHub",

@@ -118,6 +118,9 @@
                     <TextBlock x:Name="StartNote" Style="{StaticResource Caption}" Margin="20,-6,76,10" Visibility="Collapsed"/>
                     <CheckBox x:Name="ExitSwitch" Style="{StaticResource Switch}" Padding="20,12" Content="{DynamicResource L.ExitTitle}"
                               Checked="OnExitChanged" Unchecked="OnExitChanged"/>
+                    <CheckBox x:Name="UpdateSwitch" Style="{StaticResource Switch}" Padding="20,12" Content="{DynamicResource L.UpdateTitle}"
+                              Checked="OnUpdateChanged" Unchecked="OnUpdateChanged" ToolTip="{DynamicResource L.UpdateSub}"/>
+                    <TextBlock x:Name="UpdateNote" Style="{StaticResource Caption}" Margin="20,-6,76,10" Visibility="Collapsed"/>
                 </StackPanel>
             </Border>
         </StackPanel>

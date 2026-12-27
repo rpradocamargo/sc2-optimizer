@@ -36,6 +36,7 @@ Num processador sem núcleos E (a maioria dos AMD Ryzen e Intel mais antigos) n�
 | **Otimizador** ligado / desligado | Ligado: o StarCraft II vai para os núcleos P assim que abre. Desligado: o jogo volta na hora para a afinidade original. |
 | **Iniciar com o Windows** | Abre discretamente na bandeja quando você entra no Windows, pronto antes de você abrir o jogo. Desligado por padrão. |
 | **Fechar quando o StarCraft II fechar** | Ligado: o app fecha junto com o jogo. Desligado: fica na bandeja, pronto para a próxima partida. Desligado por padrão. |
+| **Atualizar automaticamente** (versão do GitHub) | Instala as novas versões do GitHub e só reinicia com a janela fechada e o jogo fechado. Ligado por padrão. A versão da Store é atualizada pela Store. |
 | **Idioma** (barra superior) | English, Español, Português (Brasil), Deutsch, Français, Italiano, Русский, 日本語, 한국어 e 简体中文. Segue o idioma do Windows até você escolher um. |
 | **Tema** (barra superior) | Lua para escuro, sol para claro. Enquanto você não mexer, segue o Windows. |
 | **Doar** (barra superior) | Abre o PayPal, se quiser apoiar o projeto. |
@@ -53,7 +54,7 @@ Se o StarCraft II estiver rodando como administrador, o Windows não deixa um ap
 
 ## O que ele nunca faz
 
-Sem injeção, sem hooks, sem overlay, nada que mexa na memória ou nos arquivos do jogo. Ele altera uma propriedade padrão do Windows (`ProcessorAffinity`) em um único processo, a mesma que o *Definir afinidade* do Gerenciador de Tarefas altera. Sem serviços, sem mudar o plano de energia, sem acesso à rede. A única coisa que ele adiciona ao Windows é a entrada de inicialização, e só se você ligar *Iniciar com o Windows*.
+Sem injeção, sem hooks, sem overlay, nada que mexa na memória ou nos arquivos do jogo. Ele altera uma propriedade padrão do Windows (`ProcessorAffinity`) em um único processo, a mesma que o *Definir afinidade* do Gerenciador de Tarefas altera. Sem serviços, sem mudar o plano de energia. O único acesso à rede é a busca de atualizações da versão do GitHub, que você pode desligar. A única coisa que ele adiciona ao Windows é a entrada de inicialização, e só se você ligar *Iniciar com o Windows*.
 
 As configurações ficam em `%APPDATA%\SC2Optimizer\settings.ini`.
 

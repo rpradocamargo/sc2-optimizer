@@ -36,6 +36,7 @@ On a CPU without E-cores (most AMD Ryzen, older Intel) there is nothing to move,
 | **Optimizer** on / off | On: StarCraft II goes to the P-cores the moment it starts. Off: the game gets its original affinity back right away. |
 | **Start with Windows** | Opens quietly in the tray when you sign in, so it's ready before you launch the game. Off by default. |
 | **Close when StarCraft II closes** | On: the app exits when the game does. Off: it stays in the tray, ready for the next match. Off by default. |
+| **Update automatically** (GitHub version) | Installs new versions from GitHub and restarts only while the window is closed and the game isn't running. On by default. The Store version is updated by the Store. |
 | **Language** (top bar) | English, Español, Português (Brasil), Deutsch, Français, Italiano, Русский, 日本語, 한국어 and 简体中文. Follows your Windows language until you pick one. |
 | **Theme switch** (top bar) | Moon for dark, sun for light. Until you touch it, it follows Windows. |
 | **Donate** (top bar) | Opens PayPal, if you'd like to support the project. |
@@ -53,7 +54,7 @@ If StarCraft II runs as administrator, Windows won't let a normal app touch it. 
 
 ## What it never does
 
-No injection, no hooks, no overlay, nothing that touches the game's memory or files. It sets one standard Windows process property (`ProcessorAffinity`) on one process, the same one Task Manager's *Set affinity* changes. No services, no power-plan changes, no network access. The only thing it adds to Windows is its startup entry, and only if you turn on *Start with Windows*.
+No injection, no hooks, no overlay, nothing that touches the game's memory or files. It sets one standard Windows process property (`ProcessorAffinity`) on one process, the same one Task Manager's *Set affinity* changes. No services, no power-plan changes. The only network access is the GitHub version's update check, which you can turn off. The only thing it adds to Windows is its startup entry, and only if you turn on *Start with Windows*.
 
 Settings live in `%APPDATA%\SC2Optimizer\settings.ini`.
 
@@ -63,7 +64,7 @@ Settings live in `%APPDATA%\SC2Optimizer\settings.ini`.
 dotnet build src/SC2Optimizer/SC2Optimizer.csproj -c Release -o publish
 ```
 
-WPF on .NET Framework 4.8, no dependencies. `packaging/build-msix.ps1` packs the Store build; `packaging/make-assets.ps1` redraws the icon and tiles. `SC2Optimizer.exe --shot file.png [light|dark] [--lang <code>]` renders the window to a PNG (that's how the screenshots are made). Every string lives in `src/SC2Optimizer/Core/Loc.cs`; corrections from native speakers are welcome.
+WPF on .NET Framework 4.8, no dependencies. `packaging/build-msix.ps1` packs the Store build; `packaging/make-assets.ps1` redraws the icon and tiles. `SC2Optimizer.exe --shot file.png [light|dark] [--lang <code>] [--store]` renders the window to a PNG (that's how the screenshots are made). Every string lives in `src/SC2Optimizer/Core/Loc.cs`; corrections from native speakers are welcome.
 
 The interface follows the same design language as [Better Redragon King Pro 4K](https://github.com/rpradocamargo/better-redragon-king-pro-4k).
 

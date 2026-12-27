@@ -36,6 +36,7 @@ En una CPU sin núcleos E (la mayoría de AMD Ryzen e Intel antiguos) no hay nad
 | **Optimizador** activado / desactivado | Activado: StarCraft II pasa a los núcleos P en cuanto arranca. Desactivado: el juego recupera su afinidad original al instante. |
 | **Iniciar con Windows** | Se abre en silencio en la bandeja al iniciar sesión, para estar listo antes de abrir el juego. Desactivado por defecto. |
 | **Cerrar cuando se cierre StarCraft II** | Activado: la aplicación se cierra con el juego. Desactivado: sigue en la bandeja, lista para la próxima partida. Desactivado por defecto. |
+| **Actualizar automáticamente** (versión de GitHub) | Instala las nuevas versiones desde GitHub y solo se reinicia con la ventana cerrada y sin el juego abierto. Activado por defecto. La versión de la Store la actualiza la Store. |
 | **Idioma** (barra superior) | English, Español, Português (Brasil), Deutsch, Français, Italiano, Русский, 日本語, 한국어 y 简体中文. Sigue el idioma de Windows hasta que elijas uno. |
 | **Tema** (barra superior) | Luna para oscuro, sol para claro. Mientras no lo toques, sigue a Windows. |
 | **Donar** (barra superior) | Abre PayPal, por si quieres apoyar el proyecto. |
@@ -53,7 +54,7 @@ Si StarCraft II se ejecuta como administrador, Windows no deja que una aplicaci�
 
 ## Lo que nunca hace
 
-Sin inyección, sin hooks, sin overlay, nada que toque la memoria o los archivos del juego. Cambia una propiedad estándar de Windows (`ProcessorAffinity`) en un solo proceso, la misma que cambia *Establecer afinidad* en el Administrador de tareas. Sin servicios, sin cambios en el plan de energía, sin acceso a la red. Lo único que añade a Windows es su entrada de inicio, y solo si activas *Iniciar con Windows*.
+Sin inyección, sin hooks, sin overlay, nada que toque la memoria o los archivos del juego. Cambia una propiedad estándar de Windows (`ProcessorAffinity`) en un solo proceso, la misma que cambia *Establecer afinidad* en el Administrador de tareas. Sin servicios, sin cambios en el plan de energía. El único acceso a la red es la búsqueda de actualizaciones de la versión de GitHub, que puedes desactivar. Lo único que añade a Windows es su entrada de inicio, y solo si activas *Iniciar con Windows*.
 
 La configuración se guarda en `%APPDATA%\SC2Optimizer\settings.ini`.
 
