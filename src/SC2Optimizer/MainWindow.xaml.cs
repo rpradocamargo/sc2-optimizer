@@ -74,10 +74,7 @@ namespace SC2Optimizer
             _loading = true;
             ThemeToggle.IsChecked = dark;
             _loading = false;
-            DarkLabel.Visibility = dark ? Visibility.Visible : Visibility.Hidden;
-            LightLabel.Visibility = dark ? Visibility.Hidden : Visibility.Visible;
-            MoonIcon.SetResourceReference(TextBlock.ForegroundProperty, dark ? "Accent" : "Faint");
-            SunIcon.SetResourceReference(TextBlock.ForegroundProperty, dark ? "Faint" : "Accent");
+            ThemeIcon.Text = dark ? "\uE708" : "\uE706";
         }
 
         private static bool Motion { get { return SystemParameters.ClientAreaAnimation; } }
@@ -220,8 +217,7 @@ namespace SC2Optimizer
             SetTheme(ThemeToggle.IsChecked == true ? ThemeMode.Dark : ThemeMode.Light);
         }
 
-        private void OnThemeIconDark(object sender, System.Windows.Input.MouseButtonEventArgs e) { SetTheme(ThemeMode.Dark); }
-        private void OnThemeIconLight(object sender, System.Windows.Input.MouseButtonEventArgs e) { SetTheme(ThemeMode.Light); }
+        private void OnThemeIcon(object sender, System.Windows.Input.MouseButtonEventArgs e) { ThemeToggle.IsChecked = ThemeToggle.IsChecked != true; }
 
         private void SetTheme(ThemeMode mode)
         {

@@ -85,8 +85,6 @@ namespace SC2Optimizer.Core
                 "트레이로 닫기",
                 "关闭到托盘" } },
             { "Language", new[] { "Language", "Idioma", "Idioma", "Sprache", "Langue", "Lingua", "Язык", "言語", "언어", "语言" } },
-            { "DarkTheme", new[] { "Dark theme", "Tema oscuro", "Tema escuro", "Dunkles Design", "Thème sombre", "Tema scuro", "Тёмная тема", "ダークテーマ", "다크 테마", "深色主题" } },
-            { "LightTheme", new[] { "Light theme", "Tema claro", "Tema claro", "Helles Design", "Thème clair", "Tema chiaro", "Светлая тема", "ライトテーマ", "라이트 테마", "浅色主题" } },
             { "ThemeTip", new[] {
                 "Switch between light and dark",
                 "Cambiar entre claro y oscuro",
