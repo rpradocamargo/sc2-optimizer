@@ -73,7 +73,7 @@
                         <Grid.RenderTransform><ScaleTransform x:Name="OrbScale" ScaleX="1" ScaleY="1"/></Grid.RenderTransform>
                         <Ellipse x:Name="OrbFill" Fill="{DynamicResource AccentSoft}"/>
                         <Ellipse x:Name="OrbRing" Stroke="{DynamicResource Accent}" StrokeThickness="3"/>
-                        <TextBlock x:Name="OrbIcon" Style="{StaticResource Icon}" FontSize="28"
+                        <TextBlock x:Name="OrbIcon" Style="{StaticResource Icon}" FontSize="38" FontWeight="Bold"
                                    HorizontalAlignment="Center" Foreground="{DynamicResource Accent}"/>
                     </Grid>
 

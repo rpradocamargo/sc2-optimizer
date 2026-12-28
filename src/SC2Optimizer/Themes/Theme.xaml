@@ -44,7 +44,7 @@
     <!-- ============================================================ surfaces -->
     <Style x:Key="CardBorder" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource Card}"/>
-        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="CornerRadius" Value="12"/>
         <Setter Property="Padding" Value="16"/>
     </Style>
     <!-- ============================================================ buttons -->
@@ -62,7 +62,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="{TemplateBinding Padding}">
                         <ContentPresenter x:Name="cp" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -88,7 +88,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}"
+                    <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}"
                             BorderThickness="1" BorderBrush="Transparent">
                         <ContentPresenter x:Name="cp" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
@@ -251,7 +251,7 @@
                 <ControlTemplate TargetType="ComboBox">
                     <Grid>
                         <Border x:Name="b" Background="{DynamicResource ControlFill}" BorderBrush="Transparent"
-                                BorderThickness="1" CornerRadius="4" Padding="10,0,10,0">
+                                BorderThickness="1" CornerRadius="6" Padding="10,0,10,0">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
@@ -270,7 +270,7 @@
                         <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" VerticalOffset="4"
                                AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
                             <Border Background="{DynamicResource Flyout}"
-                                    CornerRadius="6" Padding="4" MinWidth="{TemplateBinding ActualWidth}" Margin="0,0,8,8">
+                                    CornerRadius="10" Padding="4" MinWidth="{TemplateBinding ActualWidth}" Margin="0,0,8,8">
                                 <Border.Effect><DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.25"/></Border.Effect>
                                 <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}" VerticalScrollBarVisibility="Auto">
                                     <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
@@ -299,7 +299,7 @@
                         <Setter.Value>
                             <ControlTemplate TargetType="ComboBoxItem">
                                 <Grid>
-                                    <Border x:Name="b" Background="Transparent" CornerRadius="4" Padding="12,7,36,7">
+                                    <Border x:Name="b" Background="Transparent" CornerRadius="6" Padding="12,7,36,7">
                                         <ContentPresenter VerticalAlignment="Center"/>
                                     </Border>
                                     <TextBlock x:Name="check" Style="{StaticResource Icon}" Text="&#xE73E;" FontSize="12" Foreground="{DynamicResource Accent}"
