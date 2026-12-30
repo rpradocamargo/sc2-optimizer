@@ -26,7 +26,7 @@ namespace SC2Optimizer
         public MainWindow(bool showUpdates)
         {
             InitializeComponent();
-            AppName.ToolTip = App.Version;
+            VersionText.Text = "  " + App.Version;
             SourceInitialized += (s, e) => ThemeManager.ApplyFrame(this);
 
             var settings = App.Current.Settings;
